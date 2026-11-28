@@ -18,6 +18,8 @@ concurrency:
 env:
   # Oldest version allowed by "engines" in package.json.
   NODE_VERSION: 22
+  # NFR-04: tests never call a real AI service and need no API key.
+  AI_MODE: mock
 
 jobs:
   backend:
