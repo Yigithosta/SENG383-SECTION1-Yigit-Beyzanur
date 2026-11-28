@@ -6,11 +6,15 @@ const { createChildrenListRouter, createChildProfileRouter } = require('./routes
 const { createTasksRouter } = require('./routes/tasks');
 const { createSpecialistsRouter } = require('./routes/specialists');
 const { createEventsRouter } = require('./routes/events');
+const { createEntriesRouter } = require('./routes/entries');
+const { createSummariesRouter } = require('./routes/summaries');
+const { createMockProvider } = require('./ai/providers/mock');
 const { sendError } = require('./errors');
 
-// jwtSecret is passed in (not read from process.env here) so tests can use
-// their own secret. server.js reads it from JWT_SECRET in backend/.env.
-function createApp({ db, jwtSecret }) {
+// jwtSecret and aiProvider are passed in (not read from process.env here) so
+// tests can use their own. server.js builds them from backend/.env; without an
+// aiProvider the mock is used, so tests never call a real AI service (NFR-04).
+function createApp({ db, jwtSecret, aiProvider = createMockProvider() }) {
   if (!jwtSecret) {
     throw new Error('createApp needs a jwtSecret (JWT_SECRET in backend/.env).');
   }
@@ -40,6 +44,8 @@ function createApp({ db, jwtSecret }) {
   childScope.use('/specialists', createSpecialistsRouter({ db }));
   childScope.use('/events', createEventsRouter({ db }));
   childScope.use('/tasks', createTasksRouter({ db }));
+  childScope.use('/entries', createEntriesRouter({ db }));
+  childScope.use('/summaries', createSummariesRouter({ db, aiProvider }));
   childScope.use('/', createChildProfileRouter());
   app.use('/api/children/:childId', requireAuth, createRequireChildAccess({ db }), childScope);
 
