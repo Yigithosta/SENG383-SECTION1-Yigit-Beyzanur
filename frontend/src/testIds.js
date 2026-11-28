@@ -20,4 +20,12 @@ export const TEST_IDS = {
   specialistError: 'specialist-error',
   removeSpecialist: 'remove-specialist',
   confirmRemove: 'confirm-remove',
+  entriesList: 'entries-list',
+  entryRow: 'entry-row',
+  entryForm: 'entry-form',
+  entryDate: 'entry-date',
+  entryBody: 'entry-body',
+  entryError: 'entry-error',
+  saveEntry: 'save-entry',
+  editEntry: 'edit-entry',
 };
