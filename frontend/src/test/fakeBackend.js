@@ -53,6 +53,11 @@ const publicSpecialist = (u) => ({
   linkedAt: '2026-11-02 09:30:00',
 });
 
+const sundayOf = (monday) => {
+  const [y, m, d] = monday.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 6)).toISOString().slice(0, 10);
+};
+
 const entryAuthor = (u) => ({ id: u.id, name: u.name, specialistType: u.specialistType });
 
 const seedEntry = (id, author, entryDate, body) => ({
@@ -196,6 +201,37 @@ export function installFakeBackend(routes = {}) {
         Object.assign(entry, body, { updatedAt: '2026-11-28 11:00:00', edited: true });
         return json(200, entry);
       }
+    }
+
+    // M8 summary, with the same access rules as backend/src/routes/summaries.js.
+    // The week of 2026-11-16 has records; every other week is empty.
+    if (method === 'POST' && path === '/api/children/1/summaries') {
+      const relation = relationOf(user);
+      if (!relation) return error(403, 'NO_ACCESS', 'Bu çocuğun bilgilerine erişim izniniz yok.');
+      if (relation === 'self') return error(403, 'FORBIDDEN', 'Bu işlem için yetkiniz yok.');
+      const role = relation;
+      const week = { start: body.week, end: sundayOf(body.week) };
+      const generatedAt = '2026-11-28T10:00:00.000Z';
+      if (body.week !== '2026-11-16') {
+        return json(200, {
+          summary: { week, role, generatedAt, aiGenerated: false, provider: null, text: 'Seçilen haftada özetlenecek kayıt yok.', sources: [] },
+        });
+      }
+      return json(200, {
+        summary: {
+          week,
+          role,
+          generatedAt,
+          aiGenerated: true,
+          provider: 'mock',
+          text: role === 'parent' ? 'Ebeveyn özeti: bu hafta 4 etkinlik vardı.' : 'Uzman özeti: Dil 1/2.',
+          sources: [
+            { id: 'event-2', type: 'event', recordId: 2, label: 'Okuma ve dil çalışması', date: '2026-11-17' },
+            { id: 'task-1', type: 'task', recordId: 1, label: 'Hikaye anlatma', date: '2026-11-16' },
+            { id: 'entry-1', type: 'entry', recordId: 1, label: 'Öğretmen notu', date: '2026-11-17' },
+          ],
+        },
+      });
     }
 
     return error(404, 'NOT_FOUND', 'İstenen kaynak bulunamadı.');
