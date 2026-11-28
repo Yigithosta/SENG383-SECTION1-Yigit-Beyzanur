@@ -6,6 +6,7 @@ import AssignedTasksPage from './pages/AssignedTasksPage.jsx';
 import ChildHome from './pages/ChildHome.jsx';
 import ChildLayout, { useChild } from './pages/ChildLayout.jsx';
 import ChildOverview from './pages/ChildOverview.jsx';
+import EntriesPage from './pages/EntriesPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ParentHome from './pages/ParentHome.jsx';
@@ -38,6 +39,7 @@ function ChildSchedule() {
 //   /children/:childId              child profile, with tabs:
 //     schedule                      M3 WeeklySchedule
 //     tasks                         M4 AssignedTasksPage
+//     entries                       M5 EntriesPage
 //     specialists                   M2 SpecialistsPage
 //   /my-tasks                       ChildHome with MyTasksPage (child only)
 //   /my-schedule                    M3 WeeklySchedule, read only (child only)
@@ -75,6 +77,7 @@ export function AppRoutes() {
           <Route index element={<ChildOverview />} />
           <Route path="schedule" element={<AdultSchedule />} />
           <Route path="tasks" element={<AssignedTasksPage />} />
+          <Route path="entries" element={<EntriesPage />} />
           <Route path="specialists" element={<SpecialistsPage />} />
         </Route>
 

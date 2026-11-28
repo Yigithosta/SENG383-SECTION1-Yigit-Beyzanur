@@ -35,8 +35,13 @@ function seed(db) {
   VALUES (?, ?, ?, ?, ?, ?, ?)
 `);
 
+  const insertEntry = db.prepare(
+    `INSERT INTO entries (child_id, specialist_id, entry_date, body, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  );
+
   const run = db.transaction(() => {
-    db.exec('DELETE FROM tasks; DELETE FROM events; DELETE FROM child_specialists; DELETE FROM children; DELETE FROM users;');
+    db.exec('DELETE FROM entries; DELETE FROM tasks; DELETE FROM events; DELETE FROM child_specialists; DELETE FROM children; DELETE FROM users;');
     const ids = {};
     for (const u of USERS) {
       // Hashed once per account, so each account gets its own salt and hash.
@@ -115,6 +120,18 @@ for (const task of demoTasks) {
     task.completedAt
   );
 }
+
+    // M5: observation entries from the two linked specialists. The second
+    // teacher entry has been edited, so the "düzenlendi" label is visible.
+    insertEntry.run(childId, ids.teacher, '2026-11-17',
+      'Okuma çalışmasında üç kısa cümleyi yardımsız okudu. Uzun kelimelerde heceleyerek ilerliyor.',
+      '2026-11-17 12:00:00', null);
+    insertEntry.run(childId, ids.psychologist, '2026-11-19',
+      'Görüşmede duygularını resimler üzerinden anlattı. Sıra beklemede zorlandığı anlar oldu.',
+      '2026-11-19 16:00:00', null);
+    insertEntry.run(childId, ids.teacher, '2026-11-24',
+      'Şekil eşleştirme etkinliğini tamamladı ve arkadaşına nasıl yaptığını gösterdi.',
+      '2026-11-24 13:00:00', '2026-11-25 09:30:00');
   });
 
   run();
