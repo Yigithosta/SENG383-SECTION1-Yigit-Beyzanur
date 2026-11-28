@@ -47,5 +47,6 @@ describe('seed', () => {
 
     expect(db.prepare('SELECT COUNT(*) AS n FROM users').get().n).toBe(USERS.length);
     expect(db.prepare('SELECT COUNT(*) AS n FROM children').get().n).toBe(1);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM entries').get().n).toBe(3);
   });
 });
