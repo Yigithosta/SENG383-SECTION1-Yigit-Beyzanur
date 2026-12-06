@@ -28,4 +28,10 @@ export const TEST_IDS = {
   entryError: 'entry-error',
   saveEntry: 'save-entry',
   editEntry: 'edit-entry',
+  summaryWeek: 'summary-week',
+  generateSummary: 'generate-summary',
+  summaryError: 'summary-error',
+  summaryCard: 'summary-card',
+  aiLabel: 'ai-label',
+  summarySources: 'summary-sources',
 };
