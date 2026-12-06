@@ -200,23 +200,24 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright runs three login tests in Chromium:
+Playwright runs six tests in Chromium, one after another:
 
-1. Successful parent login.
-2. Incorrect password handling.
-3. Child login and role-based navigation.
+| Test file | What it checks |
+|---|---|
+| `login.spec.js` | Parent login, wrong password, child login and role-based navigation |
+| `specialist-linking.spec.js` | Critical flow 1: the parent links and removes a specialist; access follows the link |
+| `task-completion.spec.js` | Critical flow 2: the parent assigns a task and the child completes it |
+| `weekly-progress.spec.js` | Critical flow 3: the parent reviews the weekly statistics and generates an AI summary |
 
-The E2E runner automatically creates a temporary SQLite database, seeds demo users, and starts both servers.
-
-**Note:** E2E tests require the SCRUM-38 Playwright implementation.
+The E2E runner automatically creates a temporary SQLite database, seeds the demo data, and starts both servers. The E2E backend does not read `backend/.env`, so the AI summary uses the mock provider and no API key is needed.
 
 ## Continuous Integration
 
-GitHub Actions runs automated checks for pull requests targeting `main`.
+GitHub Actions runs on every pull request and on every push to `main`, with `AI_MODE=mock`. It has three jobs:
 
-The CI workflow installs project dependencies, runs the configured tests, and builds the frontend.
-
-The Playwright E2E workflow also installs Chromium and uploads a Playwright HTML report if its tests fail.
+1. Backend tests (Jest).
+2. Frontend tests (Vitest) and the production build.
+3. Playwright end-to-end tests, which upload an HTML report if a test fails.
 
 ## Development Notes
 

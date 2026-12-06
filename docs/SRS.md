@@ -11,6 +11,7 @@
 |1.0|2026-10-29|Project Team|Initial SRS version|
 |1.1|2026-12-06|Project Team|SCRUM-40: Added requirement priorities, standardized tables and clarified linked specialist access to weekly statistics.|
 |1.2|2026-12-06|Project Team|SCRUM-58: Finalized M1–M8 requirements for v0.2, clarified acceptance criteria, aligned requirements with the SDD and added verification references.|
+
 ---
 
 ## 1. Introduction
@@ -217,6 +218,7 @@ As a parent or a specialist linked to a child, I want to upload, list, and downl
 |FR-M6-03|List and View Documents|The system shall allow parents and linked specialists to list and preview authorized documents, displaying the file name, type, uploader and upload date.|Must|
 |FR-M6-04|Download Documents|The system shall allow a parent of a child or a specialist currently linked to that child to download documents associated with the child.|Must|
 |FR-M6-05|Restrict Document Access|The system shall prevent child users and unlinked specialists from uploading, listing, viewing or downloading the child's documents.|Must|
+
 **Acceptance Criteria**
 An authorized user can upload a PDF document.
 An authorized user can upload an image file.
@@ -403,7 +405,7 @@ The corresponding architecture, data model, API interfaces, access-control rules
 
 The three critical flows and the three existing login tests passed in SCRUM-57 (PR #37). The local run completed all six tests successfully with `CI=true` and `AI_MODE=mock`. The GitHub Actions workflow for the pull request also passed.
 
-At the time of this verification snapshot, PR #37 was awaiting review and merge.
+PR #37 was merged into `main` on 6 December 2026.
 
 ### 5.3 Automated Test Evidence
 
@@ -440,4 +442,4 @@ These results are verification snapshots from the identified revisions, not a cl
 - External Gemini availability and response time depend on the provider. Mock-mode success does not guarantee live-service availability.
 - Formal performance and usability measurements and the final per-module end-to-end verification remain outstanding.
 
-The final v0.2 release status shall be confirmed after the remaining reviewed pull requests are merged and the release checks are completed.
+All week-10 pull requests were merged on 6 December 2026, the CI run on `main` passed, and `main` was tagged `v0.2` (commit `a830465`).
