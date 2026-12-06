@@ -164,13 +164,48 @@ describe('Gemini provider (Interactions API)', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it('uses gemini-3.5-flash-lite by default', () => {
+    expect(DEFAULT_MODEL).toBe('gemini-3.5-flash-lite');
+  });
+
+  it.each([429, 503])('sends the request once more after a %i and uses the second answer', async (status) => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(reply(status, { error: { message: 'busy' } }))
+      .mockResolvedValueOnce(reply(200, completed('{"summary":"Özet","sourceIds":[]}')));
+
+    const text = await createGeminiProvider({ apiKey: KEY, fetchImpl, retryDelayMs: 0 }).generate(request);
+
+    expect(text).toBe('{"summary":"Özet","sourceIds":[]}');
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(fetchImpl.mock.calls[1][1].body).toBe(fetchImpl.mock.calls[0][1].body);
+  });
+
+  it('gives up with AI_UNAVAILABLE when the second request is also overloaded', async () => {
+    const fetchImpl = jest.fn(async () => reply(503, { error: { message: 'busy' } }));
+
+    await expect(
+      createGeminiProvider({ apiKey: KEY, fetchImpl, retryDelayMs: 0 }).generate(request)
+    ).rejects.toMatchObject({ code: 'AI_UNAVAILABLE' });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([400, 401, 500])('does not retry a %i', async (status) => {
+    const fetchImpl = jest.fn(async () => reply(status, { error: { message: 'x' } }));
+
+    await expect(
+      createGeminiProvider({ apiKey: KEY, fetchImpl, retryDelayMs: 0 }).generate(request)
+    ).rejects.toMatchObject({ code: 'AI_UNAVAILABLE' });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ['an HTTP error', async () => reply(429, { errors: [{ message: 'quota' }] })],
     ['a network failure', async () => { throw new TypeError('fetch failed'); }],
     ['a failed interaction', async () => reply(200, { status: 'failed', errors: [{ code: 'x', message: 'y' }] })],
     ['an answer cut off at the token limit', async () => reply(200, { ...completed('{"summ'), status: 'incomplete' })],
   ])('answers AI_UNAVAILABLE for %s', async (_case, fetchImpl) => {
-    await expect(createGeminiProvider({ apiKey: KEY, fetchImpl }).generate(request)).rejects.toMatchObject({
+    await expect(createGeminiProvider({ apiKey: KEY, fetchImpl, retryDelayMs: 0 }).generate(request)).rejects.toMatchObject({
       code: 'AI_UNAVAILABLE',
     });
   });

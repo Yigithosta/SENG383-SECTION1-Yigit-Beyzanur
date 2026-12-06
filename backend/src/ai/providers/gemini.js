@@ -6,10 +6,15 @@ const { AI_ERRORS } = require('../errors');
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const API_REVISION = '2026-05-20';
-// Stable Flash model with no shutdown date announced (checked 28 Nov 2026).
-// gemini-2.5-flash shuts down on 1 Dec 2026. Override with GEMINI_MODEL.
-const DEFAULT_MODEL = 'gemini-3.8-flash';
+// Stable Flash-Lite model. gemini-3.8-flash answered 503 ("high demand") or
+// timed out in our tests on 28 Nov and 6 Dec 2026, while this one answered in
+// 2–4 seconds. Override with GEMINI_MODEL.
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const TIMEOUT_MS = 30000;
+// 503 (overloaded) and 429 (rate limit) are usually short-lived, so the
+// request is sent once more after a short wait before giving up.
+const RETRY_STATUSES = new Set([429, 503]);
+const RETRY_DELAY_MS = 1000;
 
 // The model must answer with this JSON object; ai/summary.js checks it again.
 const SUMMARY_SCHEMA = {
@@ -32,33 +37,52 @@ function outputText(interaction) {
     .join('');
 }
 
-function createGeminiProvider({ apiKey, model = DEFAULT_MODEL, fetchImpl = fetch, timeoutMs = TIMEOUT_MS } = {}) {
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function createGeminiProvider({
+  apiKey,
+  model = DEFAULT_MODEL,
+  fetchImpl = fetch,
+  timeoutMs = TIMEOUT_MS,
+  retryDelayMs = RETRY_DELAY_MS,
+} = {}) {
   return {
     name: 'gemini',
     async generate({ systemPrompt, input }) {
       if (!apiKey) throw AI_ERRORS.notConfigured();
 
+      const body = JSON.stringify({
+        model,
+        input,
+        system_instruction: systemPrompt,
+        generation_config: { max_output_tokens: 1024 },
+        response_format: { type: 'text', mime_type: 'application/json', schema: SUMMARY_SCHEMA },
+      });
+
       let res;
-      try {
-        res = await fetchImpl(ENDPOINT, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey,
-            'Api-Revision': API_REVISION,
-          },
-          body: JSON.stringify({
-            model,
-            input,
-            system_instruction: systemPrompt,
-            generation_config: { max_output_tokens: 1024 },
-            response_format: { type: 'text', mime_type: 'application/json', schema: SUMMARY_SCHEMA },
-          }),
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-      } catch (err) {
-        console.error(`Gemini request failed: ${err.name}`);
-        throw AI_ERRORS.unavailable();
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        try {
+          res = await fetchImpl(ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+              'Api-Revision': API_REVISION,
+            },
+            body,
+            signal: AbortSignal.timeout(timeoutMs),
+          });
+        } catch (err) {
+          console.error(`Gemini request failed: ${err.name}`);
+          throw AI_ERRORS.unavailable();
+        }
+
+        if (attempt === 1 && RETRY_STATUSES.has(res.status)) {
+          console.error(`Gemini answered ${res.status}, trying once more`);
+          await wait(retryDelayMs);
+          continue;
+        }
+        break;
       }
 
       if (!res.ok) {
