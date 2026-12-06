@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Route, Routes, useSearchParams } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
 import { HomeRedirect, RequireAuth, RequireRole } from './auth/guards.jsx';
@@ -6,6 +7,7 @@ import AssignedTasksPage from './pages/AssignedTasksPage.jsx';
 import ChildHome from './pages/ChildHome.jsx';
 import ChildLayout, { useChild } from './pages/ChildLayout.jsx';
 import ChildOverview from './pages/ChildOverview.jsx';
+import DocumentsPage from './pages/DocumentsPage.jsx';
 import EntriesPage from './pages/EntriesPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -53,6 +55,7 @@ function ChildSchedule() {
 //     schedule                      M3 WeeklySchedule
 //     tasks                         M4 AssignedTasksPage
 //     entries                       M5 EntriesPage
+//     documents                     M6 DocumentsPage
 //     summary                       M8 SummaryPage
 //     specialists                   M2 SpecialistsPage
 //   /my-tasks                       ChildHome with MyTasksPage (child only)
@@ -94,6 +97,7 @@ export function AppRoutes() {
           <Route path="entries" element={<EntriesPage />} />
           <Route path="summary" element={<SummaryPage />} />
           <Route path="specialists" element={<SpecialistsPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
         </Route>
 
         <Route

@@ -14,8 +14,8 @@ const TABS = [
   { to: 'entries', label: 'Notlar' },
   { to: 'summary', label: 'Haftalık özet' },
   { to: 'specialists', label: 'Uzmanlar' },
+  { to: 'documents', label: 'Belgeler' },
 ];
-
 const RELATION_LABELS = {
   parent: 'Ebeveyn',
   specialist: 'Bağlı uzman',
