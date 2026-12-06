@@ -53,6 +53,24 @@ const publicSpecialist = (u) => ({
   linkedAt: '2026-11-02 09:30:00',
 });
 
+const sundayOf = (monday) => {
+  const [y, m, d] = monday.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 6)).toISOString().slice(0, 10);
+};
+
+const entryAuthor = (u) => ({ id: u.id, name: u.name, specialistType: u.specialistType });
+
+const seedEntry = (id, author, entryDate, body) => ({
+  id,
+  childId: CHILD.id,
+  entryDate,
+  body,
+  createdAt: `${entryDate} 12:00:00`,
+  updatedAt: null,
+  edited: false,
+  specialist: entryAuthor(author),
+});
+
 /**
  * Installs the fake API as global fetch and returns the vi.fn, so a test can
  * inspect calls. `routes` adds or overrides handlers: { 'GET /api/x': (req) => response }.
@@ -61,6 +79,14 @@ export function installFakeBackend(routes = {}) {
   const byToken = Object.fromEntries(Object.values(USERS).map((u) => [tokenFor(u), u]));
   // Like the seed: the teacher and psychologist are linked, the doctor is not.
   const linked = new Set([USERS.teacher.id, USERS.psychologist.id]);
+
+  // Like the seed: one entry each from the teacher and the psychologist, and
+  // an edited teacher entry.
+  const entries = [
+    seedEntry(1, USERS.teacher, '2026-11-17', 'Üç kısa cümleyi yardımsız okudu.'),
+    seedEntry(2, USERS.psychologist, '2026-11-19', 'Duygularını resimler üzerinden anlattı.'),
+    { ...seedEntry(3, USERS.teacher, '2026-11-24', 'Şekil eşleştirmeyi tamamladı.'), updatedAt: '2026-11-25 09:30:00', edited: true },
+  ];
 
   function relationOf(user) {
     if (user.role === 'parent') return 'parent';
@@ -142,6 +168,74 @@ export function installFakeBackend(routes = {}) {
         if (!linked.delete(id)) return error(404, 'LINK_NOT_FOUND', 'Bu uzman çocuğa bağlı değil.');
         return { ok: true, status: 204 };
       }
+    }
+
+    // M5 entries, with the same rules as backend/src/routes/entries.js.
+    const entriesMatch = path.match(/^\/api\/children\/1\/entries(?:\/([^/]+))?$/);
+    if (entriesMatch) {
+      const relation = relationOf(user);
+      if (!relation) return error(403, 'NO_ACCESS', 'Bu çocuğun bilgilerine erişim izniniz yok.');
+      const allowed = method === 'GET' ? ['parent', 'specialist'] : ['specialist'];
+      if (!allowed.includes(relation)) return error(403, 'FORBIDDEN', 'Bu işlem için yetkiniz yok.');
+
+      if (method === 'GET') {
+        const sorted = [...entries].sort((a, b) => b.entryDate.localeCompare(a.entryDate) || b.id - a.id);
+        return json(200, { entries: sorted });
+      }
+      if (method === 'POST') {
+        const entry = {
+          id: entries.length + 1,
+          childId: CHILD.id,
+          entryDate: body.entryDate,
+          body: body.body,
+          createdAt: '2026-11-28 10:00:00',
+          updatedAt: null,
+          edited: false,
+          specialist: entryAuthor(user),
+        };
+        entries.push(entry);
+        return json(201, entry);
+      }
+      if (method === 'PATCH') {
+        const entry = entries.find((e) => String(e.id) === entriesMatch[1]);
+        if (!entry) return error(404, 'ENTRY_NOT_FOUND', 'Not bulunamadı.');
+        if (entry.specialist.id !== user.id) {
+          return error(403, 'FORBIDDEN', 'Sadece kendi yazdığınız notları düzenleyebilirsiniz.');
+        }
+        Object.assign(entry, body, { updatedAt: '2026-11-28 11:00:00', edited: true });
+        return json(200, entry);
+      }
+    }
+
+    // M8 summary, with the same access rules as backend/src/routes/summaries.js.
+    // The week of 2026-11-16 has records; every other week is empty.
+    if (method === 'POST' && path === '/api/children/1/summaries') {
+      const relation = relationOf(user);
+      if (!relation) return error(403, 'NO_ACCESS', 'Bu çocuğun bilgilerine erişim izniniz yok.');
+      if (relation === 'self') return error(403, 'FORBIDDEN', 'Bu işlem için yetkiniz yok.');
+      const role = relation;
+      const week = { start: body.week, end: sundayOf(body.week) };
+      const generatedAt = '2026-11-28T10:00:00.000Z';
+      if (body.week !== '2026-11-16') {
+        return json(200, {
+          summary: { week, role, generatedAt, aiGenerated: false, provider: null, text: 'Seçilen haftada özetlenecek kayıt yok.', sources: [] },
+        });
+      }
+      return json(200, {
+        summary: {
+          week,
+          role,
+          generatedAt,
+          aiGenerated: true,
+          provider: 'mock',
+          text: role === 'parent' ? 'Ebeveyn özeti: bu hafta 4 etkinlik vardı.' : 'Uzman özeti: Dil 1/2.',
+          sources: [
+            { id: 'event-2', type: 'event', recordId: 2, label: 'Okuma ve dil çalışması', date: '2026-11-17' },
+            { id: 'task-1', type: 'task', recordId: 1, label: 'Hikaye anlatma', date: '2026-11-16' },
+            { id: 'entry-1', type: 'entry', recordId: 1, label: 'Öğretmen notu', date: '2026-11-17' },
+          ],
+        },
+      });
     }
 
     return error(404, 'NOT_FOUND', 'İstenen kaynak bulunamadı.');

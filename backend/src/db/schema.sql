@@ -1,3 +1,4 @@
+
 -- Core tables for the walking skeleton. Module tables (events, tasks,
 -- entries, documents) are added with their own modules (M3-M6).
 
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS child_specialists (
   linked_at     TEXT    NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (child_id, specialist_id)
 );
+
 -- M3: weekly schedule events for a child. Dates are local time, YYYY-MM-DDTHH:MM.
 CREATE TABLE IF NOT EXISTS events (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -53,6 +55,20 @@ CREATE TABLE IF NOT EXISTS tasks (
   due_date     TEXT NOT NULL,
   completed_at TEXT DEFAULT NULL,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- M5: dated observation entries written by a linked specialist.
+-- updated_at stays NULL until the first edit, so "edited" (FR-M5-04) is
+-- updated_at IS NOT NULL. Comparing it with created_at would miss an edit
+-- made in the same second, because datetime('now') has one-second precision.
+CREATE TABLE IF NOT EXISTS entries (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id      INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  specialist_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  entry_date    TEXT    NOT NULL,
+  body          TEXT    NOT NULL,
+  created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT    DEFAULT NULL
 );
 
 -- M6: Documents

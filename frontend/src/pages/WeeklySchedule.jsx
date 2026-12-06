@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../api/client.js';
 import { formatWeekRange, getWeekMonday, getWeekDays, shiftWeek } from '../scheduleDates.js';
 
-export default function WeeklySchedule({ childId, canCreate = false }) {
-  const [week, setWeek] = useState(() => getWeekMonday());
+// initialWeek (optional): the Monday to open, e.g. from a link in the M8
+// summary. Without it the current week is shown.
+export default function WeeklySchedule({ childId, canCreate = false, initialWeek }) {
+  const [week, setWeek] = useState(() => initialWeek ?? getWeekMonday());
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
