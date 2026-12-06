@@ -9,9 +9,9 @@
 | PMP-1 | Project, Jira setup, team and roles | Week 6 |
 | PMP-2 | Work packages (epics) and sprint plan | Week 6 |
 | PMP-3 | Progress review: mid-term (v0.1) | Mid-term evaluation (Week 8 / 9) |
-| PMP-4 | Progress review: v0.2 | Week 10 |
-| PMP-5 | Progress review: final (v1.0) | Final evaluation |
-| PMP-6 | Retrospective | Final evaluation |
+| PMP-4 | Progress review: end of Sprint 2 (v0.1) | Week 8 |
+| PMP-5 | Progress review: v0.2 | Week 10 |
+| PMP-6 | Retrospective | Week 11 |
 
 ---
 
@@ -205,16 +205,93 @@ The screenshot will be stored in `docs/img/` and used to verify the final Sprint
 ---
 
 
-## PMP-5. Progress Review: Final (v1.0)
+## PMP-5. Progress Review: Week 10 (v0.2)
 
-**Jira board screenshot:**
+**Review date:** 6 December 2026, the last day of Sprint 3
+
+**Sprint:** Sprint 3, Weeks 9–10 (23 November – 6 December 2026)
+
+**Release:** v0.2 (M1–M8)
+
+**Jira board screenshot:** Sprint 3 board on 6 December.
+
+![Jira board, Sprint 3, 6 December 2026](img/pmp5-jira-board.png)
+
+### 1. Release Progress
+
+All eight modules are merged into `main`. M1–M4 came with v0.1; M5–M8 were built in Sprint 3 and merged on 6 December.
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| M1 – Login and roles | Login, roles and role-based routing (v0.1); end-to-end tests for the 3 critical flows | Module done in v0.1. End-to-end tests for the 3 critical flows (SCRUM-57) not started; CI runs the 3 login tests. |
+| M2 – Linking specialists | Done in v0.1 | Done |
+| M3 – Weekly schedule | Done in v0.1 | Done |
+| M4 – Tasks | Done in v0.1 | Done |
+| M5 – Specialist entries | `entries` table and API (SCRUM-47, PR #25), entries screen (SCRUM-48, PR #26) | Done. Linked specialists write dated notes of up to 2000 characters and edit only their own; edited notes are marked "Düzenlendi"; the parent reads all notes. |
+| M6 – Documents | `documents` table and API (SCRUM-53, PR #29), documents screen (SCRUM-54, PR #30) | Done. PDF, PNG and JPEG up to 10 MB; upload, list, view and download for the parent and linked specialists. |
+| M7 – Weekly statistics | Statistics API (SCRUM-55, PR #31), statistics screen (SCRUM-56, PR #32) | Done. Completion rate for the week and for each of the five development areas. |
+| M8 – Role-based AI summary | Gemini key and plan (SCRUM-23), summary API with mock and Gemini providers (SCRUM-49, PR #27), summary screen (SCRUM-50, PR #28) | Done. Separate parent and specialist prompts, "AI-generated" label, source links, safety check against diagnosis and treatment wording. A fix for the Gemini model (SCRUM-59, PR #33) is in review. |
+| SRS | Template fixes (SCRUM-40), final version (SCRUM-58) | In progress. Template fixes in review (PR #34); final version not started. |
+| DESIGN | Final version (SCRUM-51) | In review (PR #35). Describes the code on `main` and has screenshots of all 11 screens. |
+| PMP-5 | This section (SCRUM-52) | In review until this pull request is merged |
 
-**Changes to the plan (if any):**
+The `v0.2` tag is set on `main` after the open week-10 pull requests are merged.
+
+### 2. Testing and Continuous Integration
+
+| Test area | Result on `main` (commit `6b9a889`) | Change since v0.1 |
+|---|---|---|
+| Backend (Jest, Supertest) | 264 tests passed in 12 suites | +162 tests, +5 suites (entries, summaries, AI providers, documents, statistics) |
+| Frontend (Vitest, Testing Library) | 107 tests passed in 11 files | +68 tests, +5 files |
+| Playwright end-to-end | 3 tests passed | No change: parent login, wrong password, child navigation |
+
+GitHub Actions ran all three jobs (backend tests, frontend tests and build, Playwright) on every pull request in Sprint 3, and on `main` after each merge; the run for `6b9a889` passed. Tests and CI use `AI_MODE=mock`, so they never call Gemini and need no API key (NFR-04). The real Gemini provider was checked by hand with a key that is kept only in `backend/.env`.
+
+### 3. Sprint 3 Planned and Completed Work
+
+| Work package | Jira tickets | Result |
+|---|---|---|
+| M5 – Specialist entries | SCRUM-47, SCRUM-48 | Done, merged |
+| M6 – Documents | SCRUM-53, SCRUM-54 | Done, merged |
+| M7 – Weekly statistics | SCRUM-55, SCRUM-56 | Done, merged |
+| M8 – AI summary | SCRUM-23, SCRUM-49, SCRUM-50 | Done, merged |
+| M8 – Gemini model fix | SCRUM-59 | In review (PR #33) |
+| End-to-end tests for 3 critical flows | SCRUM-57 | Not started |
+| SRS | SCRUM-40, SCRUM-58 | SCRUM-40 in review (PR #34); SCRUM-58 not started |
+| Design document | SCRUM-51 | In review (PR #35) |
+| PMP-5 | SCRUM-52 | In review (this section) |
+
+**Sprint 3 progress as of 6 December 2026:** the sprint has 15 tasks. 9 are Done, 4 are in review (SCRUM-40, SCRUM-51, SCRUM-52, SCRUM-59) and 2 have not started (SCRUM-57, SCRUM-58). This is a completion rate of 60%. All eight development tasks planned for M5–M8 are Done. The M5, M6 and M7 epics are closed; M8 closes when SCRUM-59 is merged.
+
+There was no class demo in Sprint 3. The next presentation is the final presentation in week 13.
+
+### 4. Changes to the Plan
+
+- **New task.** SCRUM-59 was added on 6 December. The default Gemini model (`gemini-3.8-flash`) answered "high demand" errors or timed out, so the summary failed with the real service. The fix switches to `gemini-3.5-flash-lite`, which answered in 2–4 seconds, and sends a request once more after a `503` or `429`.
+- **Carried over from Sprint 1.** SCRUM-23 (Gemini key and AI plan) was planned in Sprint 1 and finished in Sprint 3, where the AI module was built.
+- **Late merge.** The M5 and M8 pull requests (#25–#28) were ready on 28 November but were reviewed and merged only on 6 December, together with M6 and M7. The four modules changed the same files (`app.js`, `schema.sql`, `App.jsx`, `ChildLayout.jsx`, `styles.css`), so each later pull request had to be updated from `main` before it could be merged.
+- **Carried over.** If SCRUM-57 and SCRUM-58 are not merged by the end of 6 December, they move to Sprint 4 with the other open tasks when Sprint 3 is closed.
+
+### 5. Delays, Risks and Mitigation
+
+| Risk or issue | Impact | Mitigation |
+|---|---|---|
+| End-to-end tests for the 3 critical flows are missing | A week-10 requirement is not met yet; regressions in linking, tasks and the AI summary would only be caught by unit tests | First task of Sprint 4, before the end-to-end test for each module |
+| Pull requests waited about a week for review | All of M5–M8 merged on the last day, with merge conflicts | Review within two days; update a branch from `main` before opening its pull request |
+| Parallel work on the same files | Conflicts in routing and styles between M5–M8 | Add new routes and tabs at the end of the lists; stack dependent branches as in Sprint 2 |
+| Gemini service overloaded or rate-limited | The AI summary fails during a demo | Flash-Lite model with one retry (SCRUM-59); `AI_MODE=mock` as a fallback for the presentation |
+| Documents not matching the code | The SRS and design describe a planned system | The design document was rewritten from the code; the final SRS (SCRUM-58) follows the same approach |
+
+### 6. Actions for Sprint 4 (v1.0)
+
+Sprint 4 runs from 7 to 20 December 2026, according to PMP-2. The team will:
+
+- Finish the end-to-end tests for the 3 critical flows, then add one end-to-end test for each module.
+- Finish the final SRS.
+- Write PMP-6 (retrospective) in week 11.
+- Prepare the final report, the demo video and the final presentation.
+- Fix any problems found in testing and tag `v1.0`.
+- Create the Sprint 4 tasks in Jira at the start of the sprint and keep reviews within two days.
 
 ---
 
