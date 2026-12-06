@@ -7,6 +7,7 @@ import AssignedTasksPage from './pages/AssignedTasksPage.jsx';
 import ChildHome from './pages/ChildHome.jsx';
 import ChildLayout, { useChild } from './pages/ChildLayout.jsx';
 import ChildOverview from './pages/ChildOverview.jsx';
+import DocumentsPage from './pages/DocumentsPage.jsx';
 import EntriesPage from './pages/EntriesPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -55,6 +56,7 @@ function ChildSchedule() {
 //     schedule                      M3 WeeklySchedule
 //     tasks                         M4 AssignedTasksPage
 //     entries                       M5 EntriesPage
+//     documents                     M6 DocumentsPage
 //     stats                         M7 WeeklyStats
 //     summary                       M8 SummaryPage
 //     specialists                   M2 SpecialistsPage
@@ -97,6 +99,7 @@ export function AppRoutes() {
           <Route path="entries" element={<EntriesPage />} />
           <Route path="summary" element={<SummaryPage />} />
           <Route path="specialists" element={<SpecialistsPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
           <Route path="stats" element={<WeeklyStats />} />
         </Route>
 
