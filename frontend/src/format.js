@@ -12,6 +12,14 @@ export function formatDate(value) {
   return Number.isNaN(date.getTime()) ? '' : dateFormat.format(date);
 }
 
+// Today's date in the user's time zone as YYYY-MM-DD, the value an
+// <input type="date"> expects.
+export function todayLocal(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 export function initials(name) {
   return name
     .split(' ')
