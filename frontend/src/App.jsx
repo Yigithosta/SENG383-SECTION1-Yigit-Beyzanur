@@ -16,6 +16,7 @@ import SpecialistHome from './pages/SpecialistHome.jsx';
 import SpecialistsPage from './pages/SpecialistsPage.jsx';
 import SummaryPage from './pages/SummaryPage.jsx';
 import WeeklySchedule from './pages/WeeklySchedule.jsx';
+import WeeklyStats from './pages/WeeklyStats.jsx';
 import { getWeekMonday } from './scheduleDates.js';
 
 const ADULTS = ['parent', 'specialist'];
@@ -56,6 +57,7 @@ function ChildSchedule() {
 //     tasks                         M4 AssignedTasksPage
 //     entries                       M5 EntriesPage
 //     documents                     M6 DocumentsPage
+//     stats                         M7 WeeklyStats
 //     summary                       M8 SummaryPage
 //     specialists                   M2 SpecialistsPage
 //   /my-tasks                       ChildHome with MyTasksPage (child only)
@@ -98,6 +100,7 @@ export function AppRoutes() {
           <Route path="summary" element={<SummaryPage />} />
           <Route path="specialists" element={<SpecialistsPage />} />
           <Route path="documents" element={<DocumentsPage />} />
+          <Route path="stats" element={<WeeklyStats />} />
         </Route>
 
         <Route

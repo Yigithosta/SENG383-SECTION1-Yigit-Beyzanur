@@ -1,3 +1,4 @@
+
 import { CaretRight } from '@phosphor-icons/react';
 import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router';
 import { useApi } from '../api/useApi.js';
@@ -15,6 +16,7 @@ const TABS = [
   { to: 'summary', label: 'Haftalık özet' },
   { to: 'specialists', label: 'Uzmanlar' },
   { to: 'documents', label: 'Belgeler' },
+  { to: 'stats', label: 'İstatistikler' },
 ];
 const RELATION_LABELS = {
   parent: 'Ebeveyn',
