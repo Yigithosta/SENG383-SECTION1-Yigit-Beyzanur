@@ -9,6 +9,7 @@ const { createSpecialistsRouter } = require('./routes/specialists');
 const { createEventsRouter } = require('./routes/events');
 const { createEntriesRouter } = require('./routes/entries');
 const { createDocumentsRouter } = require('./routes/documents');
+const { createStatsRouter } = require('./routes/stats');
 const { createSummariesRouter } = require('./routes/summaries');
 const { createMockProvider } = require('./ai/providers/mock');
 const { sendError } = require('./errors');
@@ -51,6 +52,7 @@ function createApp({
   childScope.use('/tasks', createTasksRouter({ db }));
   childScope.use('/entries', createEntriesRouter({ db }));
   childScope.use('/documents', createDocumentsRouter({ db, uploadDir }));
+  childScope.use('/stats', createStatsRouter({ db }));
   childScope.use('/summaries', createSummariesRouter({ db, aiProvider }));
   childScope.use('/', createChildProfileRouter());
 
