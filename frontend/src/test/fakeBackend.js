@@ -72,7 +72,11 @@ export function installFakeBackend(routes = {}) {
     const method = init.method ?? 'GET';
     const auth = init.headers?.Authorization;
     const user = auth?.startsWith('Bearer ') ? byToken[auth.slice(7)] : undefined;
-    const body = init.body ? JSON.parse(init.body) : undefined;
+   const body = init.body instanceof FormData
+  ? init.body
+  : init.body
+    ? JSON.parse(init.body)
+    : undefined;
     const req = { method, path, body, user };
 
     const custom = routes[`${method} ${path}`];
