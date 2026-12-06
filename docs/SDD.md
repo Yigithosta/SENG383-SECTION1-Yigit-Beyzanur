@@ -58,7 +58,7 @@ During development, the Vite dev server forwards `/api` requests to the API on p
 | M2 – Linking specialists | `routes/specialists.js`, `services/linking.js`, `middleware/requireChildAccess.js`; client: `SpecialistsPage` | FR-M2-01 – FR-M2-07 |
 | M3 – Weekly schedule | `routes/events.js`, `services/events.js`; client: `WeeklySchedule` | FR-M3-01 – FR-M3-05 |
 | M4 – Tasks | `routes/tasks.js`, `services/tasks.js`; client: `AssignTaskForm`, `AssignedTasksList`, `MyTasksPage` | FR-M4-01 – FR-M4-09 |
-| M5 – Specialist entries | `routes/entries.js`, `services/entries.js`; client: `EntriesPanel`, `EntryForm` | FR-M5-01 – FR-M5-06 |
+| M5 – Specialist entries | `routes/entries.js`; client: `EntriesPanel`, `EntryForm` | FR-M5-01 – FR-M5-06 |
 | M6 – Documents | `routes/documents.js` (multer upload), `services/documents.js`; client: `DocumentsPage` | FR-M6-01 – FR-M6-05 |
 | M7 – Weekly statistics | `routes/stats.js`, `services/stats.js`; client: `WeeklyStats` | FR-M7-01 – FR-M7-07 |
 | M8 – Role-based AI summary | `routes/summaries.js`, `ai/summary.js`, `ai/providers/gemini.js`, `ai/providers/mock.js`, `ai/prompts/parent.md`, `ai/prompts/specialist.md`; client: `AiSummaryCard` | FR-M8-01 – FR-M8-06 |
@@ -160,7 +160,7 @@ erDiagram
         date entry_date
         string body
         datetime created_at
-        datetime updated_at "edited when later than created_at"
+        datetime updated_at "null until the first edit"
     }
     DOCUMENTS {
         int id PK
@@ -176,7 +176,7 @@ erDiagram
 
 Design decisions:
 
-- **Edited entries (FR-M5-04)** are detected from `updated_at > created_at`; no separate flag or history table is needed for the required scope.
+- **Edited entries (FR-M5-04)**: `updated_at` stays `NULL` until the first edit, and the API returns `edited: true` when it is set. Comparing it with `created_at` would miss an edit made in the same second, because SQLite's `datetime('now')` has one-second precision. No separate flag or history table is needed for the required scope.
 - **Weekly statistics (FR-M7-06)** count tasks whose `due_date` falls in the selected Monday–Sunday week. Completion rate = completed / due × 100. A week with no due tasks shows "no tasks" instead of dividing by zero.
 - **Documents** are stored on disk under `backend/uploads/` (ignored by git); the table keeps only metadata. Uploads are limited to PDF, PNG and JPEG, at most 10 MB.
 - Deleting a child or user removes their links, events, tasks, entries and documents (`ON DELETE CASCADE`).

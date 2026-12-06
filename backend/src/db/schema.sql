@@ -54,3 +54,17 @@ CREATE TABLE IF NOT EXISTS tasks (
   completed_at TEXT DEFAULT NULL,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- M5: dated observation entries written by a linked specialist.
+-- updated_at stays NULL until the first edit, so "edited" (FR-M5-04) is
+-- updated_at IS NOT NULL. Comparing it with created_at would miss an edit
+-- made in the same second, because datetime('now') has one-second precision.
+CREATE TABLE IF NOT EXISTS entries (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id      INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  specialist_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  entry_date    TEXT    NOT NULL,
+  body          TEXT    NOT NULL,
+  created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT    DEFAULT NULL
+);
