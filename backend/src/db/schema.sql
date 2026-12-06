@@ -54,3 +54,22 @@ CREATE TABLE IF NOT EXISTS tasks (
   completed_at TEXT DEFAULT NULL,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- M6: Documents
+CREATE TABLE IF NOT EXISTS documents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  uploaded_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  original_name TEXT NOT NULL,
+  mime_type TEXT NOT NULL CHECK (
+    mime_type IN ('application/pdf', 'image/png', 'image/jpeg')
+  ),
+  size_bytes INTEGER NOT NULL CHECK (
+    size_bytes > 0 AND size_bytes <= 10485760
+  ),
+  storage_path TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_documents_child_id
+ON documents(child_id);
