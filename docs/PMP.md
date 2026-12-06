@@ -231,7 +231,7 @@ All eight modules are merged into `main`. M1–M4 came with v0.1; M5–M8 were b
 | M6 – Documents | `documents` table and API (SCRUM-53, PR #29), documents screen (SCRUM-54, PR #30) | Done. PDF, PNG and JPEG up to 10 MB; upload, list, view and download for the parent and linked specialists. |
 | M7 – Weekly statistics | Statistics API (SCRUM-55, PR #31), statistics screen (SCRUM-56, PR #32) | Done. Completion rate for the week and for each of the five development areas. |
 | M8 – Role-based AI summary | Gemini key and plan (SCRUM-23), summary API with mock and Gemini providers (SCRUM-49, PR #27), summary screen (SCRUM-50, PR #28) | Done. Separate parent and specialist prompts, "AI-generated" label, source links, safety check against diagnosis and treatment wording. A fix for the Gemini model (SCRUM-59, PR #33) is in review. |
-| SRS | Template fixes (SCRUM-40), final version (SCRUM-58) | In progress. Template fixes have a pull request open (PR #34); final version not started. |
+| SRS | Template fixes (SCRUM-40), final version (SCRUM-58) | In progress. Template fixes in review (PR #34); final version not started. |
 | DESIGN | Final version (SCRUM-51) | In review (PR #35). Describes the code on `main` and has screenshots of all 11 screens. |
 | PMP-5 | This section (SCRUM-52) | In review until this pull request is merged |
 
@@ -257,11 +257,11 @@ GitHub Actions ran all three jobs (backend tests, frontend tests and build, Play
 | M8 – AI summary | SCRUM-23, SCRUM-49, SCRUM-50 | Done, merged |
 | M8 – Gemini model fix | SCRUM-59 | In review (PR #33) |
 | End-to-end tests for 3 critical flows | SCRUM-57 | Not started |
-| SRS | SCRUM-40, SCRUM-58 | SCRUM-40 in progress, pull request open (PR #34); SCRUM-58 not started |
+| SRS | SCRUM-40, SCRUM-58 | SCRUM-40 in review (PR #34); SCRUM-58 not started |
 | Design document | SCRUM-51 | In review (PR #35) |
 | PMP-5 | SCRUM-52 | In review (this section) |
 
-**Sprint 3 progress as of 6 December 2026:** the sprint has 15 tasks. 9 are Done, 3 are in review (SCRUM-51, SCRUM-52, SCRUM-59), 1 is in progress with its pull request open (SCRUM-40) and 2 have not started (SCRUM-57, SCRUM-58). This is a completion rate of 60%. All eight development tasks planned for M5–M8 are Done. The M5, M6 and M7 epics are closed; M8 closes when SCRUM-59 is merged.
+**Sprint 3 progress as of 6 December 2026:** the sprint has 15 tasks. 9 are Done, 4 are in review (SCRUM-40, SCRUM-51, SCRUM-52, SCRUM-59) and 2 have not started (SCRUM-57, SCRUM-58). This is a completion rate of 60%. All eight development tasks planned for M5–M8 are Done. The M5, M6 and M7 epics are closed; M8 closes when SCRUM-59 is merged.
 
 There was no class demo in Sprint 3. The next presentation is the final presentation in week 13.
 
