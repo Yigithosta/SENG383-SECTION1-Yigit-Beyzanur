@@ -1,3 +1,4 @@
+
 -- Core tables for the walking skeleton. Module tables (events, tasks,
 -- entries, documents) are added with their own modules (M3-M6).
 
@@ -29,6 +30,7 @@ CREATE TABLE IF NOT EXISTS child_specialists (
   linked_at     TEXT    NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (child_id, specialist_id)
 );
+
 -- M3: weekly schedule events for a child. Dates are local time, YYYY-MM-DDTHH:MM.
 CREATE TABLE IF NOT EXISTS events (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -68,3 +70,22 @@ CREATE TABLE IF NOT EXISTS entries (
   created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT    DEFAULT NULL
 );
+
+-- M6: Documents
+CREATE TABLE IF NOT EXISTS documents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  uploaded_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  original_name TEXT NOT NULL,
+  mime_type TEXT NOT NULL CHECK (
+    mime_type IN ('application/pdf', 'image/png', 'image/jpeg')
+  ),
+  size_bytes INTEGER NOT NULL CHECK (
+    size_bytes > 0 AND size_bytes <= 10485760
+  ),
+  storage_path TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_documents_child_id
+ON documents(child_id);

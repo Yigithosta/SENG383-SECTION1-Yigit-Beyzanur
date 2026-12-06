@@ -21,3 +21,6 @@ test-results/
 .DS_Store
 .idea/
 .vscode/
+
+# M6 - Uploaded documents
+backend/uploads/
