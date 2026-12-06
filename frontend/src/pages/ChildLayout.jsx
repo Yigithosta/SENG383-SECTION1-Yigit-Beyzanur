@@ -11,6 +11,7 @@ const TABS = [
   { to: '', label: 'Genel bakış', end: true },
   { to: 'schedule', label: 'Haftalık takvim' },
   { to: 'tasks', label: 'Görevler' },
+  { to: 'entries', label: 'Notlar' },
   { to: 'specialists', label: 'Uzmanlar' },
 ];
 
