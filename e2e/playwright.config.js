@@ -3,6 +3,8 @@ const { defineConfig, devices } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: './tests',
   fullyParallel: false,
+  // E2E tests share a seeded database and mutate specialist links.
+  workers: 1,
   retries: process.env.CI ? 2 : 0,
   reporter: [
     ['list'],
