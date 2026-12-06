@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Route, Routes, useSearchParams } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
 import { HomeRedirect, RequireAuth, RequireRole } from './auth/guards.jsx';
 import { AppShell } from './components/AppShell.jsx';
@@ -6,12 +6,15 @@ import AssignedTasksPage from './pages/AssignedTasksPage.jsx';
 import ChildHome from './pages/ChildHome.jsx';
 import ChildLayout, { useChild } from './pages/ChildLayout.jsx';
 import ChildOverview from './pages/ChildOverview.jsx';
+import EntriesPage from './pages/EntriesPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ParentHome from './pages/ParentHome.jsx';
 import SpecialistHome from './pages/SpecialistHome.jsx';
 import SpecialistsPage from './pages/SpecialistsPage.jsx';
+import SummaryPage from './pages/SummaryPage.jsx';
 import WeeklySchedule from './pages/WeeklySchedule.jsx';
+import { getWeekMonday } from './scheduleDates.js';
 
 const ADULTS = ['parent', 'specialist'];
 
@@ -21,10 +24,21 @@ function ChildrenHome() {
   return user.role === 'parent' ? <ParentHome /> : <SpecialistHome />;
 }
 
+// The Monday of the week containing a YYYY-MM-DD date, or undefined.
+function mondayOf(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
+  if (!match) return undefined;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(date.getTime()) ? undefined : getWeekMonday(date);
+}
+
 // M3: parents and linked specialists add events; the child only reads them.
+// ?week=YYYY-MM-DD opens the week containing that date (links from the M8 summary).
 function AdultSchedule() {
   const { child } = useChild();
-  return <WeeklySchedule childId={child.id} canCreate />;
+  const [params] = useSearchParams();
+  const initialWeek = mondayOf(params.get('week'));
+  return <WeeklySchedule key={initialWeek} childId={child.id} canCreate initialWeek={initialWeek} />;
 }
 
 function ChildSchedule() {
@@ -38,6 +52,8 @@ function ChildSchedule() {
 //   /children/:childId              child profile, with tabs:
 //     schedule                      M3 WeeklySchedule
 //     tasks                         M4 AssignedTasksPage
+//     entries                       M5 EntriesPage
+//     summary                       M8 SummaryPage
 //     specialists                   M2 SpecialistsPage
 //   /my-tasks                       ChildHome with MyTasksPage (child only)
 //   /my-schedule                    M3 WeeklySchedule, read only (child only)
@@ -75,6 +91,8 @@ export function AppRoutes() {
           <Route index element={<ChildOverview />} />
           <Route path="schedule" element={<AdultSchedule />} />
           <Route path="tasks" element={<AssignedTasksPage />} />
+          <Route path="entries" element={<EntriesPage />} />
+          <Route path="summary" element={<SummaryPage />} />
           <Route path="specialists" element={<SpecialistsPage />} />
         </Route>
 

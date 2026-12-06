@@ -70,6 +70,9 @@ Available environment variables:
 | `PORT` | Backend HTTP server port | `3001` |
 | `DB_FILE` | SQLite database file path | `backend/data/app.sqlite` |
 | `JWT_SECRET` | Secret used to sign authentication tokens | Random temporary secret |
+| `AI_MODE` | AI summaries (M8): `mock` needs no key; `gemini` calls Google Gemini | `mock` |
+| `GEMINI_API_KEY` | Gemini API key, needed only for `AI_MODE=gemini` | Empty |
+| `GEMINI_MODEL` | Gemini model for `AI_MODE=gemini` | `gemini-3.8-flash` |
 
 If `JWT_SECRET` is not configured, the backend creates a temporary secret on startup. Login sessions will not survive a server restart.
 

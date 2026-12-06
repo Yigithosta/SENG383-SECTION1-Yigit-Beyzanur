@@ -6,8 +6,9 @@ const { seed, DEMO_PASSWORD } = require('../src/db/seed');
 // Fixed secret for tests only; the real one comes from backend/.env.
 const TEST_JWT_SECRET = 'test-secret-do-not-use-outside-tests';
 
-function createTestApp(db) {
-  return createApp({ db, jwtSecret: TEST_JWT_SECRET });
+// options.aiProvider replaces the default mock AI provider (M8 tests).
+function createTestApp(db, options = {}) {
+  return createApp({ db, jwtSecret: TEST_JWT_SECRET, ...options });
 }
 
 // Fresh in-memory database with the demo data.

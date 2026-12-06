@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { createApp } = require('./app');
 const { openDb } = require('./db');
+const { createAiProvider } = require('./ai/providers');
 
 const PORT = process.env.PORT || 3001;
 
@@ -15,8 +16,20 @@ if (!jwtSecret) {
   );
 }
 
+// M8: AI_MODE=mock (default) or AI_MODE=gemini with GEMINI_API_KEY.
+const aiMode = process.env.AI_MODE || 'mock';
+const aiProvider = createAiProvider({
+  mode: aiMode,
+  apiKey: process.env.GEMINI_API_KEY,
+  model: process.env.GEMINI_MODEL,
+});
+if (aiMode === 'gemini' && !process.env.GEMINI_API_KEY) {
+  console.warn('AI_MODE=gemini but GEMINI_API_KEY is not set: summary requests will answer 503 AI_NOT_CONFIGURED.');
+}
+console.log(`AI summaries use the ${aiProvider.name} provider.`);
+
 const db = openDb();
 
-createApp({ db, jwtSecret }).listen(PORT, () => {
+createApp({ db, jwtSecret, aiProvider }).listen(PORT, () => {
   console.log(`Backend listening on http://localhost:${PORT}`);
 });
