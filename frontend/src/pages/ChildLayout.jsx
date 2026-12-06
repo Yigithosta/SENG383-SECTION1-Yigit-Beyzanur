@@ -12,8 +12,8 @@ const TABS = [
   { to: 'schedule', label: 'Haftalık takvim' },
   { to: 'tasks', label: 'Görevler' },
   { to: 'specialists', label: 'Uzmanlar' },
+  { to: 'stats', label: 'İstatistikler' },
 ];
-
 const RELATION_LABELS = {
   parent: 'Ebeveyn',
   specialist: 'Bağlı uzman',

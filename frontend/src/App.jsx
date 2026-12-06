@@ -12,6 +12,7 @@ import ParentHome from './pages/ParentHome.jsx';
 import SpecialistHome from './pages/SpecialistHome.jsx';
 import SpecialistsPage from './pages/SpecialistsPage.jsx';
 import WeeklySchedule from './pages/WeeklySchedule.jsx';
+import WeeklyStats from './pages/WeeklyStats.jsx';
 
 const ADULTS = ['parent', 'specialist'];
 
@@ -76,6 +77,7 @@ export function AppRoutes() {
           <Route path="schedule" element={<AdultSchedule />} />
           <Route path="tasks" element={<AssignedTasksPage />} />
           <Route path="specialists" element={<SpecialistsPage />} />
+          <Route path="stats" element={<WeeklyStats />} />
         </Route>
 
         <Route

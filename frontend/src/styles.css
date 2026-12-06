@@ -1012,3 +1012,147 @@ li.person + li.person {
     display: none;
   }
 }
+
+/* M7 - Weekly statistics */
+
+.stats-toolbar {
+  flex-wrap: wrap;
+}
+
+.stats-date-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.stats-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.stats-metric {
+  padding: 16px;
+  border: 1px solid #dbe3ec;
+  border-radius: 10px;
+}
+
+.stats-metric dt {
+  font-size: 14px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.stats-metric dd {
+  margin: 6px 0 0;
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-overall {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.stats-ring {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  flex-shrink: 0;
+}
+
+.stats-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stats-ring-track {
+  stroke: #dbe3ec;
+}
+
+.stats-ring-progress {
+  stroke: #27865e;
+}
+
+.stats-ring-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-area-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.stats-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-area-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.stats-progress {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.stats-progress-fill {
+  height: 100%;
+  background: #27865e;
+  border-radius: inherit;
+}
+
+.stats-empty {
+  padding: 24px;
+  margin: 0;
+  text-align: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+  .stats-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-overall {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .stats-area-head {
+    grid-template-columns: 1fr auto;
+  }
+
+  .stats-area-head > strong:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .stats-date-controls {
+    align-items: stretch;
+  }
+}
