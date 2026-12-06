@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Team name:** SENG383-SECTION1-Yigit-Beyzanur
-**Version:** 1.1 (Template revision)
+**Version:** 1.2 (Final requirements for v0.2)
 **Last updated:** 2026-12-06
 
 ## Change Log
@@ -10,7 +10,7 @@
 |---|---|---|---|
 |1.0|2026-10-29|Project Team|Initial SRS version|
 |1.1|2026-12-06|Project Team|SCRUM-40: Added requirement priorities, standardized tables and clarified linked specialist access to weekly statistics.|
-
+|1.2|2026-12-06|Project Team|SCRUM-58: Finalized M1–M8 requirements for v0.2, clarified acceptance criteria, aligned requirements with the SDD and added verification references.|
 ---
 
 ## 1. Introduction
@@ -213,11 +213,10 @@ As a parent or a specialist linked to a child, I want to upload, list, and downl
 |ID|Requirement|Description|Priority|
 |---|---|---|---|
 |FR-M6-01|Upload Documents|The system shall allow a parent of a child or a specialist currently linked to that child to upload documents related to the child.|Must|
-|FR-M6-02|Supported File Types|The system shall support PDF files and image files for document uploads.|Must|
-|FR-M6-03|List Documents|The system shall allow a parent of a child or a specialist currently linked to that child to view the documents associated with the child.|Must|
+|FR-M6-02|Supported File Types|The system shall accept PDF, PNG and JPEG files up to 10 MiB (10,485,760 bytes) and shall reject unsupported, empty or oversized files.|Must|
+|FR-M6-03|List and View Documents|The system shall allow parents and linked specialists to list and preview authorized documents, displaying the file name, type, uploader and upload date.|Must|
 |FR-M6-04|Download Documents|The system shall allow a parent of a child or a specialist currently linked to that child to download documents associated with the child.|Must|
-|FR-M6-05|Restrict Child Access|The system shall prevent child users from viewing or downloading uploaded documents.|Must|
-
+|FR-M6-05|Restrict Document Access|The system shall prevent child users and unlinked specialists from uploading, listing, viewing or downloading the child's documents.|Must|
 **Acceptance Criteria**
 An authorized user can upload a PDF document.
 An authorized user can upload an image file.
@@ -232,6 +231,10 @@ A child user cannot list, view, or download uploaded documents.
 A specialist who is not linked to the child cannot access that child's documents.
 The system rejects file types other than PDF and supported image formats.
 Unauthorized document operations are rejected by the backend.
+- PDF, PNG and JPEG files can be uploaded and previewed by authorized users.
+- Unsupported file types, invalid file signatures, empty files and files exceeding 10 MiB are rejected.
+- The document list displays the original file name, file type, uploader and upload date.
+- Document access is checked by the backend for every request.
 
 **Verification**
 
@@ -256,6 +259,12 @@ As a parent or a linked specialist, I want to view weekly task completion statis
 Completion Rate =
 (Number of Completed Tasks / Total Number of Tasks Due)
 × 100
+
+The selected week runs from Monday to Sunday. Tasks are included according to their due dates, and completion is determined by their current recorded status.
+
+The five development areas are language, motor, cognitive, social-emotional and self-care.
+
+Completion rates shall be rounded to a maximum of two decimal places. If a week or development area contains no tasks, the system shall display a no-tasks state rather than a misleading zero-percent completion rate.
 
 **Acceptance Criteria**
 A user can select a week to view its statistics
@@ -300,6 +309,14 @@ Every generated summary is clearly labeled as "AI-generated".
 Users can access the source records linked to the summary, subject to their permissions.
 AI summaries are presented as suggestions rather than decisions.
 The AI module does not provide diagnoses or treatment recommendations.
+- Only parents and currently linked specialists can request weekly AI summaries.
+- The summary uses the selected week's schedule events, assigned tasks and specialist observation entries.
+- Uploaded documents are excluded from AI input.
+- A week without relevant records produces a no-records message without calling the AI provider.
+- Only actual AI-generated summaries receive the AI-generated label.
+- Source links lead to authorized screens containing the referenced records.
+- Invalid or unsafe AI responses are rejected without displaying the generated summary.
+- Automated verification uses the mock AI provider without requiring an external API key.
 
 **Verification**
 
@@ -354,3 +371,73 @@ Then the system shall generate a summary based on the records available for the 
 And the generated summary shall be appropriate for the parent's role and clearly labeled as "AI-generated".
 And the summary shall provide links to its source records, subject to the user's access permissions.
 And the AI summary shall support human decision-making without providing diagnoses or treatment recommendations
+
+---
+
+## 5. Requirements Verification and v0.2 Release Status
+
+This section records the verification evidence available on 6 December 2026. The requirements in this document define the expected system behavior and are not replaced by implementation-specific limitations.
+
+The corresponding architecture, data model, API interfaces, access-control rules and sequence diagrams are documented in [SDD.md](SDD.md).
+
+### 5.1 Module Verification Matrix
+
+|Module|Verification method|Implementation status|
+|---|---|---|
+|M1 - Authentication|Authentication API tests, frontend tests and login E2E tests|Implemented|
+|M2 - Specialist linking|Linking API tests, authorization checks and Critical Flow 1|Implemented|
+|M3 - Weekly schedule|Event API tests and weekly schedule frontend tests|Implemented|
+|M4 - Task management|Task API tests, frontend tests and Critical Flow 2|Implemented|
+|M5 - Specialist entries|Entry creation, editing and access-control tests|Implemented|
+|M6 - Documents|Upload validation, document access, download and frontend tests|Implemented|
+|M7 - Weekly statistics|Calculation tests, access-control tests, frontend tests and Critical Flow 3|Implemented|
+|M8 - AI summaries|Mock provider tests, response validation, frontend tests and Critical Flow 3|Implemented for the existing SRS baseline|
+
+### 5.2 Critical End-to-End Verification
+
+|Critical flow|Playwright test file|Verification result|
+|---|---|---|
+|Flow 1 - Specialist linking and access control|`e2e/tests/specialist-linking.spec.js`|Passed|
+|Flow 2 - Task assignment and completion|`e2e/tests/task-completion.spec.js`|Passed|
+|Flow 3 - Weekly progress review and AI summary|`e2e/tests/weekly-progress.spec.js`|Passed|
+
+The three critical flows and the three existing login tests passed in SCRUM-57 (PR #37). The local run completed all six tests successfully with `CI=true` and `AI_MODE=mock`. The GitHub Actions workflow for the pull request also passed.
+
+At the time of this verification snapshot, PR #37 was awaiting review and merge.
+
+### 5.3 Automated Test Evidence
+
+|Test category|Recorded result|Evidence|
+|---|---|---|
+|Backend tests|264 passed|Baseline commit `6b9a889`|
+|Frontend tests|107 passed|Baseline commit `6b9a889`|
+|Backend branch coverage|85.67%|Recorded Week 10 local coverage run|
+|Critical E2E and login tests|6 passed|SCRUM-57, PR #37|
+
+The measured backend branch coverage exceeds the Week 10 target of 40%.
+
+The Gemini provider update (SCRUM-59, PR #33) subsequently added seven backend test cases. Its pull request and post-merge CI workflows passed.
+
+These results are verification snapshots from the identified revisions, not a claim that every requirement has been independently tested on the final release tag.
+
+### 5.4 Non-Functional Requirements Verification
+
+|Requirement|Verification status|
+|---|---|
+|NFR-01 - Security|Backend authentication and role-based access tests are available.|
+|NFR-02 - Data privacy|Synthetic seed data is used for development and testing.|
+|NFR-03 - AI safety|Role-specific prompts, automated response checks and a human decision-making disclaimer are implemented. Pattern-based checks do not guarantee detection of every unsafe response.|
+|NFR-04 - AI testing|Mock AI mode is used in automated tests and CI.|
+|NFR-05 - Technology|The required technology stack is implemented.|
+|NFR-06 - Performance|Formal verification of the 95% within two seconds target remains pending.|
+|NFR-07 - Usability|Automated login and navigation tests are available. Formal unassisted usability testing remains pending.|
+
+### 5.5 Outstanding Scope and Verification Notes
+
+- The main M8 acceptance table in the Term Project Assignment requires role-based summaries, AI labeling and source links. Appendix A.2 additionally mentions helpful/incorrect feedback. This feedback capability is not implemented in the current v0.2 baseline and remains an open scope item.
+- Source links currently lead to the corresponding authorized module screens rather than dedicated individual-record pages.
+- System-generated identity fields are minimized in AI input. Free-text records may still contain identifying information; therefore, the synthetic-data-only constraint remains mandatory.
+- External Gemini availability and response time depend on the provider. Mock-mode success does not guarantee live-service availability.
+- Formal performance and usability measurements and the final per-module end-to-end verification remain outstanding.
+
+The final v0.2 release status shall be confirmed after the remaining reviewed pull requests are merged and the release checks are completed.
