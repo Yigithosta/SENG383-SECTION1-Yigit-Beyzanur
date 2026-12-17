@@ -113,6 +113,7 @@ Responses: `401` without a valid token, `403` when the user may not access the c
 
 - One entry point, `ai/summary.js`, builds the summary for one child and one week (Monday to Sunday).
 - It collects only the records the caller may read (using the access rules above): the week's events, the tasks due that week and the entries dated that week. Documents are never sent. Each record is sent with a source id such as `task-5`, so the answer can cite its sources.
+- The input starts with today's date, and each event is marked as past, going on or planned ("planlandı, henüz gerçekleşmedi"). Without this the model described events later in the week as if they had already happened. Both prompts tell the model not to describe a planned event as done.
 - The prompt contains no personal names: the child is "çocuk" and authors appear only by role ("Ebeveyn", "Öğretmen"). Record text is put on one line, without `<` and `>`, and cut at 500 characters, so a note cannot end the record block or flood the request.
 - Separate prompt files for the parent and specialist roles (`ai/prompts/`). Both instruct the model to summarize only, never to decide, diagnose or recommend treatment, and to read record text as data, not instructions.
 - The model must answer with JSON `{ "summary", "sourceIds" }`. The API then checks the answer: invalid JSON or an empty or overlong summary gives `502 AI_INVALID_RESPONSE`; wording that names a diagnosis, disorder, treatment or medication gives `502 AI_UNSAFE_RESPONSE`, and the text is not shown; source ids that were not sent are dropped.

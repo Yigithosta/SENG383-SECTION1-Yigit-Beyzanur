@@ -1,7 +1,7 @@
 const request = require('supertest');
 const { createTestApp, openSeededDb, loginAs } = require('./helpers');
 const { AI_ERRORS } = require('../src/ai/errors');
-const { PROMPTS, EMPTY_WEEK_TEXT } = require('../src/ai/summary');
+const { PROMPTS, EMPTY_WEEK_TEXT, createSummaryService } = require('../src/ai/summary');
 
 // M8 – FR-M8-01 to FR-M8-06 with mock AI responses, as the SRS verification
 // section asks. The seed week of 2026-11-16 has 4 events, 6 tasks (3 done)
@@ -172,6 +172,55 @@ describe('M8 weekly AI summary API', () => {
       expect(input).toMatch(/yazan: Psikolog/);
       for (const name of ['Ege', 'Deniz', 'Selin', 'Murat']) {
         expect(input).not.toContain(name);
+      }
+    });
+  });
+
+  // Found in a manual test on 7 December: events later in the week were
+  // described as if they had already taken place, because the model was
+  // never told today's date.
+  describe('today and planned events', () => {
+    const child = () => db.prepare('SELECT id, birth_date AS birthDate FROM children').get();
+    const summarizeAt = async (localTime) => {
+      const service = createSummaryService({ db, provider: stub, now: () => new Date(localTime) });
+      await service.summarizeWeek({ child: child(), relation: 'parent', weekStart: WEEK });
+      return stub.calls[0].input;
+    };
+    const eventLine = (input, title) => input.split('\n').find((l) => l.includes(`"${title}"`));
+
+    it('tells the model the date of today', async () => {
+      const input = await summarizeAt('2026-11-18T12:00:00');
+
+      expect(input.split('\n')[0]).toBe('Bugünün tarihi: 2026-11-18');
+    });
+
+    it('marks events after now as planned and earlier ones as past', async () => {
+      const input = await summarizeAt('2026-11-18T12:00:00');
+
+      expect(eventLine(input, 'Haftalık planlama')).toContain('durum: tarihi geçti');
+      expect(eventLine(input, 'Okuma ve dil çalışması')).toContain('durum: tarihi geçti');
+      expect(eventLine(input, 'Psikolog görüşmesi')).toContain('durum: planlandı, henüz gerçekleşmedi');
+      expect(eventLine(input, 'Aile etkinliği: parkta oyun')).toContain('durum: planlandı, henüz gerçekleşmedi');
+    });
+
+    it('marks an event that has started but not ended as going on', async () => {
+      const input = await summarizeAt('2026-11-17T10:30:00');
+
+      expect(eventLine(input, 'Okuma ve dil çalışması')).toContain('durum: şu anda sürüyor');
+    });
+
+    it('marks every event of a later week as planned', async () => {
+      const input = await summarizeAt('2026-11-10T09:00:00');
+
+      const events = input.split('\n').filter((l) => l.includes('Etkinlik ·'));
+      expect(events).toHaveLength(4);
+      for (const line of events) expect(line).toContain('durum: planlandı, henüz gerçekleşmedi');
+    });
+
+    it('tells both roles not to describe planned events as done', () => {
+      for (const prompt of Object.values(PROMPTS)) {
+        expect(prompt).toContain('yapılmış gibi anlatma');
+        expect(prompt).toContain('"katıldı" deme');
       }
     });
   });

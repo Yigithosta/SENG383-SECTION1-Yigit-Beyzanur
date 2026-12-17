@@ -63,6 +63,23 @@ function addDays(isoDate, days) {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
 
+// Server-local "YYYY-MM-DDTHH:MM", the same form events are stored in.
+function localDateTime(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+  );
+}
+
+// Without this the model cannot tell a planned event from one that has
+// already taken place, and described next week's events as done.
+function eventStatus(row, now) {
+  if (row.startsAt > now) return 'planlandı, henüz gerçekleşmedi';
+  if (row.endsAt > now) return 'şu anda sürüyor';
+  return 'tarihi geçti';
+}
+
 function ageOn(birthDate, isoDate) {
   const [by, bm, bd] = birthDate.split('-').map(Number);
   const [y, m, d] = isoDate.split('-').map(Number);
@@ -111,13 +128,15 @@ function createRecordQueries(db) {
 }
 
 const TO_RECORD = {
-  event: (row) => ({
+  event: (row, now) => ({
     sourceId: `event-${row.id}`,
     type: 'event',
     recordId: row.id,
     date: row.startsAt.slice(0, 10),
     label: row.title,
-    line: `Etkinlik · ${row.startsAt.replace('T', ' ')}–${row.endsAt.slice(11)} · "${oneLine(row.title)}" · ekleyen: ${authorLabel(row.role, row.specialistType)}`,
+    line:
+      `Etkinlik · ${row.startsAt.replace('T', ' ')}–${row.endsAt.slice(11)} · durum: ${eventStatus(row, now)} · ` +
+      `"${oneLine(row.title)}" · ekleyen: ${authorLabel(row.role, row.specialistType)}`,
   }),
   task: (row) => ({
     sourceId: `task-${row.id}`,
@@ -142,8 +161,9 @@ const TO_RECORD = {
   }),
 };
 
-function buildInput({ weekStart, weekEnd, childAge, records }) {
+function buildInput({ weekStart, weekEnd, today, childAge, records }) {
   return [
+    `Bugünün tarihi: ${today}`,
     `Seçilen hafta: ${weekStart} – ${weekEnd}`,
     `Çocuğun yaşı: ${childAge}`,
     'Kayıtlar (her satır bir kayıttır; köşeli parantez içindeki değer kaydın kimliğidir):',
@@ -169,7 +189,8 @@ function parseAnswer(raw) {
   return { summary, sourceIds };
 }
 
-function createSummaryService({ db, provider }) {
+// now is injectable so tests can fix "today".
+function createSummaryService({ db, provider, now = () => new Date() }) {
   const queries = createRecordQueries(db);
 
   // weekStart is a Monday (YYYY-MM-DD); relation is 'parent' or 'specialist'.
@@ -180,11 +201,13 @@ function createSummaryService({ db, provider }) {
 
     // Events are compared as YYYY-MM-DDTHH:MM, so the Monday string works as
     // the start and the next Monday as the exclusive end.
+    const current = now();
+    const nowLocal = localDateTime(current);
     const records = READABLE_RECORDS[relation].flatMap((type) =>
-      queries[type].all(child.id, weekStart, nextWeek).map(TO_RECORD[type])
+      queries[type].all(child.id, weekStart, nextWeek).map((row) => TO_RECORD[type](row, nowLocal))
     );
 
-    const base = { week, role: relation, generatedAt: new Date().toISOString() };
+    const base = { week, role: relation, generatedAt: current.toISOString() };
 
     if (records.length === 0) {
       return { ...base, aiGenerated: false, provider: null, text: EMPTY_WEEK_TEXT, sources: [] };
@@ -193,7 +216,13 @@ function createSummaryService({ db, provider }) {
     const raw = await provider.generate({
       role: relation,
       systemPrompt: PROMPTS[relation],
-      input: buildInput({ weekStart, weekEnd, childAge: ageOn(child.birthDate, weekStart), records }),
+      input: buildInput({
+        weekStart,
+        weekEnd,
+        today: nowLocal.slice(0, 10),
+        childAge: ageOn(child.birthDate, weekStart),
+        records,
+      }),
       records,
     });
 
