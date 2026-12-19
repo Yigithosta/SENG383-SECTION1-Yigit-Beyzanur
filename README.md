@@ -171,7 +171,7 @@ npm install
 npm test
 ```
 
-Backend tests use Jest and Supertest.
+Backend tests use Jest and Supertest. `npm run test:coverage` also prints line and branch coverage and writes an HTML report to `backend/coverage/`.
 
 ### Frontend Tests
 
@@ -183,7 +183,9 @@ npm install
 npm test
 ```
 
-Frontend tests use Vitest.
+Frontend tests use Vitest and Testing Library. `npm run test:coverage` also prints line and branch coverage and writes an HTML report to `frontend/coverage/`.
+
+The course requires at least 60% branch coverage. CI runs both coverage scripts on every pull request and keeps the reports as the `backend-coverage` and `frontend-coverage` artifacts.
 
 ### End-to-End Tests
 
