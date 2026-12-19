@@ -89,3 +89,20 @@ CREATE TABLE IF NOT EXISTS documents (
 
 CREATE INDEX IF NOT EXISTS idx_documents_child_id
 ON documents(child_id);
+
+-- M8 (Appendix A.2): the parent's or a linked specialist's "helpful" or
+-- "incorrect" rating of an AI summary. Summaries are generated on request
+-- and not stored, so the rated text is kept with the rating.
+CREATE TABLE IF NOT EXISTS summary_feedback (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id     INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  week_start   TEXT    NOT NULL,
+  rating       TEXT    NOT NULL CHECK (rating IN ('helpful', 'incorrect')),
+  note         TEXT    DEFAULT NULL,
+  summary_text TEXT    NOT NULL,
+  created_at   TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_summary_feedback_child_id
+ON summary_feedback(child_id);

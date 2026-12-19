@@ -3,13 +3,16 @@ import {
   CalendarBlank,
   CaretLeft,
   CaretRight,
+  CheckCircle,
   CheckSquare,
   Info,
   Notepad,
   Sparkle,
+  ThumbsDown,
+  ThumbsUp,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { apiFetch } from '../api/client.js';
 import { formatDate } from '../format.js';
@@ -138,6 +141,7 @@ export default function SummaryPage() {
         </p>
       )}
 
+      {/* The card unmounts while busy, so a new summary gets an empty feedback form. */}
       {summary && !busy && <AiSummaryCard summary={summary} childId={child.id} />}
     </div>
   );
@@ -200,8 +204,98 @@ function AiSummaryCard({ summary, childId }) {
             </ul>
           )}
         </section>
+
+        <SummaryFeedback summary={summary} childId={childId} />
       </div>
     </article>
+  );
+}
+
+const MAX_FEEDBACK_NOTE = 500;
+
+// Appendix A.2: the reader marks the summary as helpful or incorrect, with an
+// optional note. The rating is stored with the rated text on the server.
+function SummaryFeedback({ summary, childId }) {
+  const id = useId();
+  const [note, setNote] = useState('');
+  const [sending, setSending] = useState(null);
+  const [sent, setSent] = useState(null);
+  const [error, setError] = useState(null);
+
+  async function send(rating) {
+    setSending(rating);
+    setError(null);
+    try {
+      await apiFetch(`/api/children/${childId}/summaries/feedback`, {
+        method: 'POST',
+        body: { week: summary.week.start, rating, summaryText: summary.text, note: note.trim() || undefined },
+      });
+      setSent(rating);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSending(null);
+    }
+  }
+
+  if (sent) {
+    return (
+      <p className="form-success" role="status" data-testid={TEST_IDS.summaryFeedbackSent}>
+        <CheckCircle size={18} weight="fill" aria-hidden="true" />
+        Geri bildiriminiz kaydedildi: {sent === 'helpful' ? 'yararlı' : 'hatalı'}. Teşekkürler.
+      </p>
+    );
+  }
+
+  return (
+    <section className="summary-feedback" aria-labelledby={`${id}-title`} data-testid={TEST_IDS.summaryFeedback}>
+      <h3 id={`${id}-title`} className="summary-sources-title">
+        Bu özet nasıldı?
+      </h3>
+
+      <div className="field">
+        <label htmlFor={`${id}-note`}>Not (isteğe bağlı)</label>
+        <textarea
+          id={`${id}-note`}
+          value={note}
+          maxLength={MAX_FEEDBACK_NOTE}
+          rows={2}
+          onChange={(e) => setNote(e.target.value)}
+          disabled={Boolean(sending)}
+          data-testid={TEST_IDS.summaryFeedbackNote}
+        />
+      </div>
+
+      <div className="summary-feedback-actions">
+        <button
+          type="button"
+          className="button"
+          onClick={() => send('helpful')}
+          disabled={Boolean(sending)}
+          data-testid={TEST_IDS.summaryHelpful}
+        >
+          <ThumbsUp size={18} weight="bold" aria-hidden="true" />
+          Yararlı
+        </button>
+        <button
+          type="button"
+          className="button"
+          onClick={() => send('incorrect')}
+          disabled={Boolean(sending)}
+          data-testid={TEST_IDS.summaryIncorrect}
+        >
+          <ThumbsDown size={18} weight="bold" aria-hidden="true" />
+          Hatalı
+        </button>
+      </div>
+
+      {error && (
+        <p className="form-error" role="alert">
+          <WarningCircle size={18} weight="fill" aria-hidden="true" />
+          {error}
+        </p>
+      )}
+    </section>
   );
 }
 

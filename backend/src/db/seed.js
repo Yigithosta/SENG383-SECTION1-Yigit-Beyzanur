@@ -41,7 +41,7 @@ function seed(db) {
   );
 
   const run = db.transaction(() => {
-    db.exec('DELETE FROM entries; DELETE FROM tasks; DELETE FROM events; DELETE FROM child_specialists; DELETE FROM children; DELETE FROM users;');
+    db.exec('DELETE FROM summary_feedback; DELETE FROM entries; DELETE FROM tasks; DELETE FROM events; DELETE FROM child_specialists; DELETE FROM children; DELETE FROM users;');
     const ids = {};
     for (const u of USERS) {
       // Hashed once per account, so each account gets its own salt and hash.

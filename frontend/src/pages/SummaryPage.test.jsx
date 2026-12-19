@@ -154,4 +154,77 @@ describe('SummaryPage (M8)', () => {
     expect(await screen.findByRole('heading', { name: 'Erişim izniniz yok' })).toBeInTheDocument();
     expect(screen.queryByTestId('generate-summary')).not.toBeInTheDocument();
   });
+
+  describe('helpful / incorrect feedback (Appendix A.2)', () => {
+    const FEEDBACK_API = `${SUMMARY_API}/feedback`;
+    const feedbackPosts = (fetchMock) =>
+      fetchMock.mock.calls.filter(([path, init]) => path === FEEDBACK_API && init?.method === 'POST');
+
+    it('sends "helpful" with the rated summary and thanks the reader', async () => {
+      const fetchMock = await openAs(USERS.parent);
+      await generate();
+      await screen.findByTestId('summary-card');
+
+      await userEvent.click(screen.getByTestId('summary-helpful'));
+
+      expect(await screen.findByTestId('summary-feedback-sent')).toHaveTextContent('yararlı');
+      expect(screen.queryByTestId('summary-feedback')).not.toBeInTheDocument();
+      expect(JSON.parse(feedbackPosts(fetchMock)[0][1].body)).toEqual({
+        week: '2026-11-16',
+        rating: 'helpful',
+        summaryText: 'Ebeveyn özeti: bu hafta 4 etkinlik vardı.',
+      });
+    });
+
+    it('lets a specialist mark the summary as incorrect with a note', async () => {
+      const fetchMock = await openAs(USERS.teacher);
+      await generate();
+      await screen.findByTestId('summary-card');
+
+      await userEvent.type(screen.getByLabelText('Not (isteğe bağlı)'), '  Dil görevi sayısı yanlış. ');
+      await userEvent.click(screen.getByTestId('summary-incorrect'));
+
+      expect(await screen.findByTestId('summary-feedback-sent')).toHaveTextContent('hatalı');
+      expect(JSON.parse(feedbackPosts(fetchMock)[0][1].body)).toMatchObject({
+        rating: 'incorrect',
+        note: 'Dil görevi sayısı yanlış.',
+      });
+    });
+
+    it('offers a fresh form after the summary is regenerated', async () => {
+      await openAs(USERS.parent);
+      await generate();
+      await userEvent.click(await screen.findByTestId('summary-helpful'));
+      await screen.findByTestId('summary-feedback-sent');
+
+      await generate();
+
+      expect(await screen.findByTestId('summary-helpful')).toBeEnabled();
+      expect(screen.queryByTestId('summary-feedback-sent')).not.toBeInTheDocument();
+    });
+
+    it('shows the API message and keeps the buttons when saving fails', async () => {
+      await openAs(USERS.parent, {
+        [`POST ${FEEDBACK_API}`]: async () => ({
+          ok: false,
+          status: 400,
+          json: async () => ({ error: { code: 'VALIDATION_ERROR', message: 'Not en fazla 500 karakter olabilir.' } }),
+        }),
+      });
+      await generate();
+      await userEvent.click(await screen.findByTestId('summary-incorrect'));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Not en fazla 500 karakter olabilir.');
+      expect(screen.getByTestId('summary-incorrect')).toBeEnabled();
+    });
+
+    it('is not offered for an empty week, which the AI did not write', async () => {
+      await openAs(USERS.parent);
+      await userEvent.click(screen.getByRole('button', { name: 'Sonraki hafta' }));
+      await generate();
+
+      await screen.findByTestId('summary-card');
+      expect(screen.queryByTestId('summary-feedback')).not.toBeInTheDocument();
+    });
+  });
 });

@@ -1,8 +1,8 @@
 # Software Requirements Specification (SRS)
 
 **Team name:** SENG383-SECTION1-Yigit-Beyzanur
-**Version:** 1.2 (Final requirements for v0.2)
-**Last updated:** 2026-12-06
+**Version:** 1.3 (Final requirements for v1.0)
+**Last updated:** 2026-12-19
 
 ## Change Log
 
@@ -11,6 +11,7 @@
 |1.0|2026-10-29|Project Team|Initial SRS version|
 |1.1|2026-12-06|Project Team|SCRUM-40: Added requirement priorities, standardized tables and clarified linked specialist access to weekly statistics.|
 |1.2|2026-12-06|Project Team|SCRUM-58: Finalized M1–M8 requirements for v0.2, clarified acceptance criteria, aligned requirements with the SDD and added verification references.|
+|1.3|2026-12-19|Project Team|SCRUM-60: Added FR-M8-07, helpful / incorrect feedback on AI summaries (assignment Appendix A.2), and closed the open scope item in 5.5.|
 
 ---
 
@@ -302,6 +303,7 @@ As a parent or a specialist, I want to receive an AI-generated summary of the ch
 |FR-M8-04|Identify AI-Generated Content|The system shall clearly label AI-generated summaries as "AI-generated".|Must|
 |FR-M8-05|Link Summary to Source Records|The system shall provide links to the source records used to generate the summary.|Must|
 |FR-M8-06|Human Decision-Making|The system shall present AI summaries as suggestions to support human decision-making. The AI module shall not make decisions, provide diagnoses, or recommend treatments.|Must|
+|FR-M8-07|Summary Feedback|The system shall let the parent and linked specialists mark an AI-generated summary as helpful or incorrect, with an optional note, and shall store the rating with the rated summary text.|Must|
 
 **Acceptance Criteria**
 The system can generate a summary of records for a selected week.
@@ -311,6 +313,7 @@ Every generated summary is clearly labeled as "AI-generated".
 Users can access the source records linked to the summary, subject to their permissions.
 AI summaries are presented as suggestions rather than decisions.
 The AI module does not provide diagnoses or treatment recommendations.
+Users can mark an AI-generated summary as helpful or incorrect, and the rating is stored.
 - Only parents and currently linked specialists can request weekly AI summaries.
 - The summary uses the selected week's schedule events, assigned tasks and specialist observation entries.
 - Uploaded documents are excluded from AI input.
@@ -362,7 +365,7 @@ And the user who assigned the task shall be able to view its updated completion 
 And unauthorized users shall not be able to access or modify the child's tasks.
 
 Flow 3: Weekly Progress Review and AI Summary
-Related requirements: FR-M7-01, FR-M7-02, FR-M7-03, FR-M7-04, FR-M7-05, FR-M8-01, FR-M8-02, FR-M8-03, FR-M8-04, FR-M8-05, FR-M8-06
+Related requirements: FR-M7-01, FR-M7-02, FR-M7-03, FR-M7-04, FR-M7-05, FR-M8-01, FR-M8-02, FR-M8-03, FR-M8-04, FR-M8-05, FR-M8-06, FR-M8-07
 
 **Acceptance Criteria**
 Given a parent is logged in and weekly task records exist for their child,
@@ -393,7 +396,7 @@ The corresponding architecture, data model, API interfaces, access-control rules
 |M5 - Specialist entries|Entry creation, editing and access-control tests|Implemented|
 |M6 - Documents|Upload validation, document access, download and frontend tests|Implemented|
 |M7 - Weekly statistics|Calculation tests, access-control tests, frontend tests and Critical Flow 3|Implemented|
-|M8 - AI summaries|Mock provider tests, response validation, frontend tests and Critical Flow 3|Implemented for the existing SRS baseline|
+|M8 - AI summaries|Mock provider tests, response validation, feedback API and frontend tests, and Critical Flow 3|Implemented|
 
 ### 5.2 Critical End-to-End Verification
 
@@ -436,7 +439,7 @@ These results are verification snapshots from the identified revisions, not a cl
 
 ### 5.5 Outstanding Scope and Verification Notes
 
-- The main M8 acceptance table in the Term Project Assignment requires role-based summaries, AI labeling and source links. Appendix A.2 additionally mentions helpful/incorrect feedback. This feedback capability is not implemented in the current v0.2 baseline and remains an open scope item.
+- The main M8 acceptance table in the Term Project Assignment requires role-based summaries, AI labeling and source links. Appendix A.2 additionally requires helpful/incorrect feedback. It was added after v0.2 as FR-M8-07 (SCRUM-60): the parent and linked specialists rate an AI-generated summary, and the rating is stored with the rated text. A week without records is not rated, because its message is not AI-generated.
 - Source links currently lead to the corresponding authorized module screens rather than dedicated individual-record pages.
 - System-generated identity fields are minimized in AI input. Free-text records may still contain identifying information; therefore, the synthetic-data-only constraint remains mandatory.
 - External Gemini availability and response time depend on the provider. Mock-mode success does not guarantee live-service availability.

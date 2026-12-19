@@ -42,7 +42,7 @@ The child pages have the tabs Genel bakış, Haftalık takvim, Görevler, Notlar
 | 9 | Parent | **Belgeler** → upload the PDF → Görüntüle, then İndir. Then try the `.txt` file. | M6: the PDF is listed with name, type, uploader and date; the `.txt` file is refused |
 | 10 | Child | Show the menu: only Görevlerim and Haftalık takvim. | M1, M6: the child has no access to documents or notes |
 | 11 | Parent | **İstatistikler** → choose the week of 16 November. | M7 (flow 3): overall completion rate and the rate for each of the five areas; "Görev yok" for an area without tasks |
-| 12 | Parent | **Haftalık özet** → week 16–22 November → Özeti oluştur. | M8 (flow 3): the "AI-generated" label, the summary for the parent and links to the source records |
+| 12 | Parent | **Haftalık özet** → week 16–22 November → Özeti oluştur → **Yararlı**. | M8 (flow 3): the "AI-generated" label, the summary for the parent, links to the source records and the helpful / incorrect feedback |
 | 13 | Teacher | **Haftalık özet** → the same week → Özeti oluştur. | M8: the specialist gets a different, more professional summary of the same records |
 | 14 | Parent | **Uzmanlar** → Kaldır on Aylin Doktor → confirm. | M2 (flow 1): confirmation before removing |
 | 15 | Doctor | Reload. | Access is gone at once, with the same token |
