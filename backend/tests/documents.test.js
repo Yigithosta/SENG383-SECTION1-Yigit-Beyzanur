@@ -243,6 +243,7 @@ describe('M6 documents API', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('INVALID_FILE');
+    expect(res.body.error.message).toBe('Yalnızca PDF, PNG ve JPEG dosyaları yüklenebilir.');
   });
 
   it('rejects a fake PDF', async () => {
@@ -280,6 +281,7 @@ describe('M6 documents API', () => {
 
     expect(res.status).toBe(413);
     expect(res.body.error.code).toBe('FILE_TOO_LARGE');
+    expect(res.body.error.message).toBe('Dosya boyutu en fazla 10 MB olabilir.');
   });
 
   it('returns 404 for an unknown document', async () => {
