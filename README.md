@@ -161,6 +161,8 @@ These accounts contain synthetic data for development and demonstration only.
 
 ## Running Tests
 
+Both `backend` and `frontend` have `npm run lint` (ESLint with the recommended rules, and the React hooks rules in the frontend). CI runs it before the tests, and any warning fails the job.
+
 ### Backend Tests
 
 From the repository root:
@@ -217,8 +219,8 @@ The E2E runner automatically creates a temporary SQLite database, seeds the demo
 
 GitHub Actions runs on every pull request and on every push to `main`, with `AI_MODE=mock`. It has three jobs:
 
-1. Backend tests (Jest).
-2. Frontend tests (Vitest) and the production build.
+1. Backend lint (ESLint) and tests (Jest).
+2. Frontend lint (ESLint), tests (Vitest) and the production build.
 3. Playwright end-to-end tests, which upload an HTML report if a test fails.
 
 ## Development Notes
