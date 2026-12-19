@@ -23,7 +23,7 @@ env:
 
 jobs:
   backend:
-    name: Backend tests
+    name: Backend lint and tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,6 +40,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # SCRUM-69: ESLint recommended rules; any warning fails the job.
+      - name: Lint
+        run: npm run lint
+
       # Jest + Supertest with branch coverage (target: 40% in week 10, 60% in week 12).
       # Tests use an in-memory SQLite database and their own JWT secret.
       - name: Run tests with coverage
@@ -55,7 +59,7 @@ jobs:
           if-no-files-found: ignore
 
   frontend:
-    name: Frontend tests and build
+    name: Frontend lint, tests and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -71,6 +75,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # SCRUM-69: ESLint recommended rules and the React hooks rules.
+      - name: Lint
+        run: npm run lint
 
       # Vitest with v8 branch coverage (target: 60% in week 12, SCRUM-63).
       - name: Run tests with coverage
