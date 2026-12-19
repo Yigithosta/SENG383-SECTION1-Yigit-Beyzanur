@@ -202,14 +202,19 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright runs six tests in Chromium, one after another:
+Playwright runs nine tests in Chromium, one after another. Every module (M1–M8) has at least one:
 
-| Test file | What it checks |
-|---|---|
-| `login.spec.js` | Parent login, wrong password, child login and role-based navigation |
-| `specialist-linking.spec.js` | Critical flow 1: the parent links and removes a specialist; access follows the link |
-| `task-completion.spec.js` | Critical flow 2: the parent assigns a task and the child completes it |
-| `weekly-progress.spec.js` | Critical flow 3: the parent reviews the weekly statistics and generates an AI summary |
+| Test file | Module | What it checks |
+|---|---|---|
+| `login.spec.js` | M1 | Parent login, wrong password, child login and role-based navigation |
+| `specialist-linking.spec.js` | M2 | Critical flow 1: the parent links and removes a specialist; access follows the link |
+| `weekly-schedule.spec.js` | M3 | The parent adds an event (an end before the start is refused), moves between weeks, and the child sees it read-only |
+| `task-completion.spec.js` | M4 | Critical flow 2: the parent assigns a task and the child completes it |
+| `specialist-entries.spec.js` | M5 | A linked specialist writes and edits a note ("Düzenlendi"), cannot edit another specialist's note, and the parent reads it |
+| `documents.spec.js` | M6 | The parent uploads, views and downloads a PNG; a text file is refused by the page and the API; a linked specialist sees it; the child has no access |
+| `weekly-progress.spec.js` | M7, M8 | Critical flow 3: the parent reviews the weekly statistics and generates an AI summary |
+
+The new records in the M3 and M5 tests are dated in the week of 30 November, so the seeded week of 16 November that the statistics and summary tests count stays unchanged.
 
 The E2E runner automatically creates a temporary SQLite database, seeds the demo data, and starts both servers. The E2E backend does not read `backend/.env`, so the AI summary uses the mock provider and no API key is needed.
 
