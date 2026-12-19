@@ -38,7 +38,7 @@ test('M5 - linked specialist writes and edits a note, the parent reads it', asyn
   await form.getByTestId('entry-body').fill(FIRST_TEXT);
   await form.getByTestId('save-entry').click();
 
-  await expect(page.getByRole('status')).toHaveText('Not kaydedildi.');
+  await expect(page.getByRole('status').filter({ hasText: 'Not kaydedildi.' })).toBeVisible();
   const row = entryRow(page, FIRST_TEXT);
   await expect(row).toBeVisible();
   await expect(row).toContainText('Selin Öğretmen');
@@ -57,7 +57,7 @@ test('M5 - linked specialist writes and edits a note, the parent reads it', asyn
   await editForm.getByTestId('entry-body').fill(EDITED_TEXT);
   await editForm.getByTestId('save-entry').click();
 
-  await expect(page.getByRole('status')).toHaveText('Not güncellendi.');
+  await expect(page.getByRole('status').filter({ hasText: 'Not güncellendi.' })).toBeVisible();
   const edited = entryRow(page, EDITED_TEXT);
   await expect(edited).toBeVisible();
   await expect(edited).toContainText('Düzenlendi');

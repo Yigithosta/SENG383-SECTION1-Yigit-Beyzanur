@@ -7,7 +7,9 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64'
 );
-const FILE_NAME = 'e2e-gelisim-raporu.png';
+// A new name on every attempt: a CI retry runs on the same database, where
+// the upload of the failed attempt is still listed.
+const fileNameFor = (testInfo) => `e2e-gelisim-raporu-${testInfo.retry}.png`;
 
 async function openDocuments(page) {
   const childId = await openChild(page);
@@ -19,7 +21,8 @@ async function openDocuments(page) {
   return childId;
 }
 
-test('M6 - parent uploads, views and downloads a document; a linked specialist sees it', async ({ page }) => {
+test('M6 - parent uploads, views and downloads a document; a linked specialist sees it', async ({ page }, testInfo) => {
+  const FILE_NAME = fileNameFor(testInfo);
   await login(page, 'parent@demo.test');
   const childId = await openDocuments(page);
 
@@ -51,7 +54,10 @@ test('M6 - parent uploads, views and downloads a document; a linked specialist s
   });
   await page.getByTestId('document-upload').click();
 
-  await expect(page.getByRole('status')).toHaveText('Belge başarıyla yüklendi.');
+  // The list reloads after the upload, so its loading status can be on the
+  // page at the same time as the success message.
+  await expect(page.getByRole('status').filter({ hasText: 'Belge başarıyla yüklendi.' }))
+    .toBeVisible();
   const row = page.getByTestId('document-row').filter({ hasText: FILE_NAME });
   await expect(row).toBeVisible();
   await expect(row).toContainText('PNG');
