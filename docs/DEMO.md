@@ -1,4 +1,4 @@
-# Live Demo Script – v0.2 (M1–M8)
+# Live Demo Script – v1.0 (M1–M8)
 
 For the final presentation and the demo video. All data is synthetic; every demo account uses the password `Demo1234!`. The script follows the three critical flows of the SRS and touches every module once. The v0.1 script (M1–M4, 16 November) is kept in the `v0.1` tag.
 
@@ -46,7 +46,7 @@ The child pages have the tabs Genel bakış, Haftalık takvim, Görevler, Notlar
 | 13 | Teacher | **Haftalık özet** → the same week → Özeti oluştur. | M8: the specialist gets a different, more professional summary of the same records |
 | 14 | Parent | **Uzmanlar** → Kaldır on Aylin Doktor → confirm. | M2 (flow 1): confirmation before removing |
 | 15 | Doctor | Reload. | Access is gone at once, with the same token |
-| 16 | GitHub / Jira | Show the green CI run (backend, frontend, Playwright) and the board. | 6 end-to-end tests in CI, work tracked in Jira |
+| 16 | GitHub / Jira | Show the green CI run (backend, frontend, Playwright) and the board. | An end-to-end test for every module (M1–M8) in CI, work tracked in Jira |
 
 ## If something goes wrong
 
