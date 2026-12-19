@@ -34,4 +34,9 @@ export const TEST_IDS = {
   summaryCard: 'summary-card',
   aiLabel: 'ai-label',
   summarySources: 'summary-sources',
+  summaryFeedback: 'summary-feedback',
+  summaryFeedbackNote: 'summary-feedback-note',
+  summaryHelpful: 'summary-helpful',
+  summaryIncorrect: 'summary-incorrect',
+  summaryFeedbackSent: 'summary-feedback-sent',
 };

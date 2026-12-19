@@ -230,7 +230,7 @@ All eight modules are merged into `main`. M1–M4 came with v0.1; M5–M8 were b
 | M5 – Specialist entries | `entries` table and API (SCRUM-47, PR #25), entries screen (SCRUM-48, PR #26) | Done. Linked specialists write dated notes of up to 2000 characters and edit only their own; edited notes are marked "Düzenlendi"; the parent reads all notes. |
 | M6 – Documents | `documents` table and API (SCRUM-53, PR #29), documents screen (SCRUM-54, PR #30) | Done. PDF, PNG and JPEG up to 10 MB; upload, list, view and download for the parent and linked specialists. |
 | M7 – Weekly statistics | Statistics API (SCRUM-55, PR #31), statistics screen (SCRUM-56, PR #32) | Done. Completion rate for the week and for each of the five development areas. |
-| M8 – Role-based AI summary | Gemini key and plan (SCRUM-23), summary API with mock and Gemini providers (SCRUM-49, PR #27), summary screen (SCRUM-50, PR #28) | Done. Separate parent and specialist prompts, "AI-generated" label, source links, safety check against diagnosis and treatment wording. The Gemini model fix (SCRUM-59, PR #33) is merged. Open: "helpful / incorrect" feedback on the parent's summary (assignment Appendix A.2), planned as SCRUM-60 in Sprint 4. |
+| M8 – Role-based AI summary | Gemini key and plan (SCRUM-23), summary API with mock and Gemini providers (SCRUM-49, PR #27), summary screen (SCRUM-50, PR #28) | Done. Separate parent and specialist prompts, "AI-generated" label, source links, safety check against diagnosis and treatment wording. The Gemini model fix (SCRUM-59, PR #33) is merged. Open at v0.2: "helpful / incorrect" feedback on the parent's summary (assignment Appendix A.2), added in Sprint 4 (SCRUM-60). |
 | SRS | Template fixes (SCRUM-40), final version (SCRUM-58) | Done. Template fixes (PR #34) and final version (PR #38) merged. |
 | DESIGN | Final version (SCRUM-51) | Done (PR #35). Describes the code on `main` and has screenshots of all 11 screens. |
 | PMP-5 | This section (SCRUM-52) | Done (PR #36); updated with the final state of Sprint 3 in SCRUM-61 |
@@ -303,5 +303,19 @@ Reviews are kept within two days, and any problem found in testing is fixed befo
 
 ## PMP-6. Retrospective
 
-- What worked well in using Jira:
-- What we would do differently:
+Written at the end of Sprint 4 (19 December 2026), looking back at the four sprints from 26 October to 20 December.
+
+- **What worked well in using Jira:**
+  - **One epic per module and per document.** M1–M8, SRS, DESIGN and PMP-1 … PMP-6 were each an epic with an owner, so it was always clear who was responsible for what, and the epic list doubled as the progress table in PMP-3 to PMP-5.
+  - **Jira keys in branch names, commit messages and pull request titles** (`SCRUM-47-entries-api`, `SCRUM-47 Add …`). With GitHub for Jira, every task showed its branch, commits, pull request and CI build, so the board and the code never told different stories. A task was Done only when its pull request was merged into `main`.
+  - **The "In Review" column.** A task moved there when its pull request was opened. In Sprint 2 it made the review queue visible (6 of 16 tasks in review in PMP-3), and it showed us that reviews, not coding, were our bottleneck.
+  - **"Blocks" links between tasks.** They showed the order of the work (the M3 and M4 APIs waited for the login API and access control). Together with stacked pull requests (#9 → #10 → #13 → #14) this let the second member start before the first review was finished.
+  - **Two-week sprints that end with a release.** v0.0, v0.1 and v0.2 were each tagged at the end of their sprint, and moving or adding tasks during a sprint (SCRUM-40 moved, SCRUM-59 and SCRUM-67 added) was recorded in Jira and explained in the next PMP section instead of being lost.
+
+- **What we would do differently:**
+  - **Review within two days.** The M5–M8 pull requests (#25–#28) were ready on 28 November but merged only on 6 December, all on the last day of Sprint 3. The four modules changed the same files, so every later pull request had to be updated from `main` first. A review limit written into the working rules from the first sprint would have avoided this.
+  - **Start each sprint's tasks in its first week.** In Sprint 4, most tasks had not been started by the second weekend, so the end-to-end tests, the AI feedback feature and the `v1.0` tag all landed in the last two days. We would split each sprint into a first-week goal and check it on the board halfway through.
+  - **Give every task an owner when it is created.** The final report (SCRUM-65) and the presentation (SCRUM-66) stayed unassigned for two weeks. An unassigned task on the board is easy to overlook; we would assign it in sprint planning, even if the owner changes later.
+  - **Check the assignment against the SRS earlier.** The "helpful / incorrect" feedback in Appendix A.2 was found only in the final SRS (week 10) and built in Sprint 4 (SCRUM-60). A requirement checklist made in Sprint 1 would have put it in the M8 plan from the start.
+  - **Keep course deadlines on the Jira tasks.** PMP-6 was due in week 11 but was written late, in week 12. Setting each course deadline as the due date of its Jira task would make an overdue deliverable stand out on the board.
+  - **Plan an end-to-end test with every module.** Only login and the 3 critical flows had end-to-end tests at v0.2; M3, M5 and M6 got theirs in Sprint 4 (SCRUM-62). Adding the module's test to its own task would have spread this work over the term.

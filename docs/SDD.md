@@ -73,7 +73,7 @@ During development, the Vite dev server forwards `/api` requests to the API on p
 | M5 – Specialist entries | `routes/entries.js` | `EntriesPage` (entry form and list) | FR-M5-01 – FR-M5-06 |
 | M6 – Documents | `routes/documents.js` (multer upload), `services/documents.js` | `DocumentsPage`, `api/documents.js` | FR-M6-01 – FR-M6-05 |
 | M7 – Weekly statistics | `routes/stats.js`, `services/stats.js` | `WeeklyStats` | FR-M7-01 – FR-M7-07 |
-| M8 – Role-based AI summary | `routes/summaries.js`, `ai/summary.js`, `ai/errors.js`, `ai/providers/index.js`, `ai/providers/gemini.js`, `ai/providers/mock.js`, `ai/prompts/parent.md`, `ai/prompts/specialist.md` | `SummaryPage` (with the AI summary card) | FR-M8-01 – FR-M8-06 |
+| M8 – Role-based AI summary | `routes/summaries.js`, `ai/summary.js`, `ai/errors.js`, `ai/providers/index.js`, `ai/providers/gemini.js`, `ai/providers/mock.js`, `ai/prompts/parent.md`, `ai/prompts/specialist.md` | `SummaryPage` (with the AI summary card and the feedback form) | FR-M8-01 – FR-M8-07 |
 
 ### Access control
 
@@ -89,6 +89,7 @@ Every request about a child goes through `requireChildAccess`, which loads the c
 | Documents | Upload, list, download | Upload, list, download | No access | No access |
 | Weekly statistics | Read | Read | No access | No access |
 | AI summary | Request (parent prompt) | Request (specialist prompt) | No access | No access |
+| AI summary feedback | Rate as helpful or incorrect | Rate as helpful or incorrect | No access | No access |
 
 Responses: `401` without a valid token, `403` when the user may not access the child or the action, `404` when the resource does not exist, `400` for invalid input, `409` for a duplicate link, `413` for an upload over 10 MB. Errors use one shape: `{ "error": { "code": "…", "message": "…" } }`, with the message in Turkish so the client can show it as it is.
 
@@ -120,6 +121,7 @@ Responses: `401` without a valid token, `403` when the user may not access the c
 - A week without records returns a fixed "no records" message with `aiGenerated: false` and does not call the model.
 - `AI_MODE=mock` (the default) returns a fixed summary built from the input records; tests and CI always use it, so no API key is needed there. `AI_MODE=gemini` calls the Gemini Interactions API (`POST /v1beta/interactions`) with `GEMINI_API_KEY` from `backend/.env` in the `x-goog-api-key` header. A `503` (overloaded) or `429` (rate limit) is sent once more after one second. Without a key the endpoint answers `503 AI_NOT_CONFIGURED`; a failed, cut-off or unreachable request answers `502 AI_UNAVAILABLE`. The key is never logged.
 - The response contains the summary text, the cited sources (`id`, `type`, `recordId`, `label`, `date`) and an `aiGenerated: true` flag; the client always shows the "AI-generated" label, a note that the summary is only a suggestion, and links from each source to the screen that shows it.
+- Under an AI-generated summary the reader can press "Yararlı" (helpful) or "Hatalı" (incorrect), with an optional note of up to 500 characters (assignment Appendix A.2, FR-M8-07). Summaries are not stored, so the rating is saved in `summary_feedback` together with the rated text and the week. Every press is a new row, so a regenerated summary can be rated again.
 
 ---
 
@@ -137,10 +139,12 @@ erDiagram
     CHILDREN ||--o{ TASKS : has
     CHILDREN ||--o{ ENTRIES : has
     CHILDREN ||--o{ DOCUMENTS : has
+    CHILDREN ||--o{ SUMMARY_FEEDBACK : has
     USERS ||--o{ EVENTS : creates
     USERS ||--o{ TASKS : assigns
     USERS ||--o{ ENTRIES : writes
     USERS ||--o{ DOCUMENTS : uploads
+    USERS ||--o{ SUMMARY_FEEDBACK : gives
 
     USERS {
         int id PK
@@ -203,6 +207,16 @@ erDiagram
         string storage_path
         datetime created_at
     }
+    SUMMARY_FEEDBACK {
+        int id PK
+        int child_id FK
+        int user_id FK
+        date week_start "Monday of the rated week"
+        string rating "helpful, incorrect"
+        string note "optional, at most 500 characters"
+        string summary_text "the rated summary"
+        datetime created_at
+    }
 ```
 
 Design decisions:
@@ -211,7 +225,7 @@ Design decisions:
 - **Edited entries (FR-M5-04)**: `updated_at` stays `NULL` until the first edit, and the API returns `edited: true` when it is set. Comparing it with `created_at` would miss an edit made in the same second, because SQLite's `datetime('now')` has one-second precision. No separate flag or history table is needed for the required scope.
 - **Weekly statistics (FR-M7-06)** are computed from `tasks` when they are asked for, so they can never be out of date. There is no statistics table.
 - **Documents** are stored on disk under `backend/uploads/` (ignored by git); the table keeps only metadata. `CHECK` constraints repeat the allowed types and the 10 MB limit, and `idx_documents_child_id` speeds up the list of one child's documents.
-- Deleting a child removes its links, events, tasks, entries and documents (`ON DELETE CASCADE`). Deleting a child's own login account keeps the child profile (`ON DELETE SET NULL`).
+- Deleting a child removes its links, events, tasks, entries, documents and summary feedback (`ON DELETE CASCADE`). Deleting a child's own login account keeps the child profile (`ON DELETE SET NULL`).
 - The demo data in `seed.js` is synthetic (`@demo.test` accounts, password `Demo1234!`). Tests use an in-memory database, and the end-to-end tests use a temporary file that is deleted afterwards.
 
 ---
@@ -243,6 +257,7 @@ All endpoints are under `/api`, accept and return JSON (except file upload and d
 | GET | `/api/children/:childId/documents/:documentId/download` | Download a document | Parent, linked specialist | M6 |
 | GET | `/api/children/:childId/stats?week=` | Completion rate in total and by area | Parent, linked specialist | M7 |
 | POST | `/api/children/:childId/summaries` | Generate the role-based AI summary for a week (`{ "week": "YYYY-MM-DD" }`, a Monday) | Parent, linked specialist | M8 |
+| POST | `/api/children/:childId/summaries/feedback` | Rate an AI summary (`week`, `rating`: `helpful` or `incorrect`, `summaryText`, optional `note`) | Parent, linked specialist | M8 |
 
 ---
 
@@ -411,3 +426,4 @@ The screens below are taken from v0.2 on the synthetic demo data, for the week o
 |---|---|---|
 | 2026-11-08 | First version | Yiğit Ahmet Hosta |
 | 2026-12-06 | Final version for v0.2. Describes the implemented code instead of the plan: backend layers (auth folder, routes that keep their own SQL, services only for linking, documents and statistics), frontend structure, module components, access table with the error codes in use, document and statistics design, `created_at` columns and constraints in the data model, the "who" column in the API table, the retry on Gemini `503` and `429`, the `gemini-3.5-flash-lite` default model, and screenshots of every screen. | Yiğit Ahmet Hosta |
+| 2026-12-19 | SCRUM-60: `summary_feedback` table, feedback endpoint and access row for the helpful / incorrect rating of AI summaries. | Yiğit Ahmet Hosta |

@@ -238,6 +238,19 @@ export function installFakeBackend(routes = {}) {
       });
     }
 
+    // Appendix A.2 feedback, as in backend/src/routes/summaries.js.
+    if (method === 'POST' && path === '/api/children/1/summaries/feedback') {
+      const relation = relationOf(user);
+      if (!relation) return error(403, 'NO_ACCESS', 'Bu çocuğun bilgilerine erişim izniniz yok.');
+      if (relation === 'self') return error(403, 'FORBIDDEN', 'Bu işlem için yetkiniz yok.');
+      if (!['helpful', 'incorrect'].includes(body.rating)) {
+        return error(400, 'VALIDATION_ERROR', 'Değerlendirme "helpful" ya da "incorrect" olmalıdır.');
+      }
+      return json(201, {
+        feedback: { id: 1, week: body.week, rating: body.rating, note: body.note ?? null, createdAt: '2026-11-28 10:01:00' },
+      });
+    }
+
     return error(404, 'NOT_FOUND', 'İstenen kaynak bulunamadı.');
   });
 
