@@ -130,6 +130,12 @@ test('Flow 3 - parent reviews weekly statistics and generates AI summary', async
     )
   ).toBeVisible();
 
+  // Appendix A.2: the parent marks the summary as helpful (SCRUM-60).
+  await summary.getByTestId('summary-helpful').click();
+
+  await expect(summary.getByTestId('summary-feedback-sent'))
+    .toContainText('yararlı');
+
   // Source records must be available as real links.
   const sources = summary.getByTestId('summary-sources');
 

@@ -357,3 +357,107 @@ describe('M8 weekly AI summary API', () => {
     });
   });
 });
+
+describe('M8 summary feedback API (Appendix A.2)', () => {
+  let db;
+  let app;
+  let childId;
+  const tokens = {};
+
+  beforeAll(async () => {
+    db = openSeededDb();
+    app = createTestApp(db);
+    childId = db.prepare('SELECT id FROM children').get().id;
+    for (const who of ['parent', 'child', 'teacher', 'doctor']) {
+      tokens[who] = await loginAs(app, `${who}@demo.test`);
+    }
+  });
+
+  afterAll(() => {
+    db.close();
+  });
+
+  const valid = { week: WEEK, rating: 'helpful', summaryText: 'Bu hafta 4 etkinlik planlandı.' };
+
+  const sendFeedback = (who, body = valid) =>
+    request(app)
+      .post(`/api/children/${childId}/summaries/feedback`)
+      .set('Authorization', `Bearer ${tokens[who]}`)
+      .send(body);
+
+  const stored = () => db.prepare('SELECT * FROM summary_feedback ORDER BY id').all();
+
+  beforeEach(() => {
+    db.prepare('DELETE FROM summary_feedback').run();
+  });
+
+  it('stores the parent\'s "helpful" rating with the rated text', async () => {
+    const res = await sendFeedback('parent');
+
+    expect(res.status).toBe(201);
+    expect(res.body.feedback).toMatchObject({ week: WEEK, rating: 'helpful', note: null });
+    expect(res.body.feedback.id).toEqual(expect.any(Number));
+    expect(res.body.feedback.createdAt).toEqual(expect.any(String));
+
+    const userId = db.prepare("SELECT id FROM users WHERE email = 'parent@demo.test'").get().id;
+    expect(stored()).toEqual([
+      expect.objectContaining({
+        child_id: childId,
+        user_id: userId,
+        week_start: WEEK,
+        rating: 'helpful',
+        summary_text: valid.summaryText,
+      }),
+    ]);
+  });
+
+  it('lets a linked specialist mark a summary as incorrect with a note', async () => {
+    const res = await sendFeedback('teacher', { ...valid, rating: 'incorrect', note: '  Etkinlik sayısı yanlış.  ' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.feedback).toMatchObject({ rating: 'incorrect', note: 'Etkinlik sayısı yanlış.' });
+  });
+
+  it('keeps every rating, so a regenerated summary can be rated again', async () => {
+    await sendFeedback('parent');
+    await sendFeedback('parent', { ...valid, rating: 'incorrect', note: '' });
+
+    expect(stored().map((row) => [row.rating, row.note])).toEqual([
+      ['helpful', null],
+      ['incorrect', null],
+    ]);
+  });
+
+  it.each([
+    ['child', 'FORBIDDEN'],
+    ['doctor', 'NO_ACCESS'],
+  ])('refuses the %s', async (who, code) => {
+    const res = await sendFeedback(who);
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe(code);
+    expect(stored()).toHaveLength(0);
+  });
+
+  it('needs a login', async () => {
+    const res = await request(app).post(`/api/children/${childId}/summaries/feedback`).send(valid);
+
+    expect(res.status).toBe(401);
+  });
+
+  it.each([
+    ['a week that is not a Monday', { ...valid, week: '2026-11-17' }],
+    ['another rating', { ...valid, rating: 'great' }],
+    ['a missing rating', { week: WEEK, summaryText: 'x' }],
+    ['an empty summary text', { ...valid, summaryText: '   ' }],
+    ['a summary text that is too long', { ...valid, summaryText: 'a'.repeat(4001) }],
+    ['a note that is not text', { ...valid, note: 5 }],
+    ['a note that is too long', { ...valid, note: 'a'.repeat(501) }],
+  ])('rejects %s', async (_case, body) => {
+    const res = await sendFeedback('parent', body);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(stored()).toHaveLength(0);
+  });
+});
