@@ -94,7 +94,7 @@ npm run seed
 
 This creates the database schema and inserts synthetic demo accounts.
 
-**Warning:** Seeding deletes existing demo-related records from the `child_specialists`, `children`, and `users` tables. Do not run it against a database containing information you want to preserve.
+**Warning:** Seeding deletes all users, children, specialist links, events, tasks, entries and summary feedback (documents of the deleted children go with them). Do not run it against a database containing information you want to preserve.
 
 ### 5. Start the Backend
 
