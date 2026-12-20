@@ -94,20 +94,20 @@ function createDocumentsRouter({ db, uploadDir }) {
         if (err.code === 'LIMIT_FILE_SIZE') {
           return sendError(
             res, 413, 'FILE_TOO_LARGE',
-            'Maximum file size is 10 MB.'
+            'Dosya boyutu en fazla 10 MB olabilir.'
           );
         }
 
         return sendError(
           res, 400, 'INVALID_FILE',
-          'Invalid file upload.'
+          'Dosya yüklenemedi. Lütfen geçerli bir dosya seçin.'
         );
       }
 
       if (!isAllowedFile(req.file)) {
         return sendError(
           res, 400, 'INVALID_FILE',
-          'Only PDF, PNG and JPEG files are allowed.'
+          'Yalnızca PDF, PNG ve JPEG dosyaları yüklenebilir.'
         );
       }
 
@@ -148,7 +148,7 @@ function createDocumentsRouter({ db, uploadDir }) {
     if (!Number.isSafeInteger(documentId) || documentId <= 0) {
       return sendError(
         res, 404, 'DOCUMENT_NOT_FOUND',
-        'Document not found.'
+        'Belge bulunamadı.'
       );
     }
 
@@ -160,7 +160,7 @@ function createDocumentsRouter({ db, uploadDir }) {
     if (!document) {
       return sendError(
         res, 404, 'DOCUMENT_NOT_FOUND',
-        'Document not found.'
+        'Belge bulunamadı.'
       );
     }
 
@@ -169,7 +169,7 @@ function createDocumentsRouter({ db, uploadDir }) {
     if (!fs.existsSync(filePath)) {
       return sendError(
         res, 404, 'FILE_NOT_FOUND',
-        'Document file not found.'
+        'Belge dosyası bulunamadı.'
       );
     }
 
